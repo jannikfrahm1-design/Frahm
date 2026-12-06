@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Frahm">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#F4F2ED">
+<meta name="theme-color" content="#F2F4F8">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 /* Darstellung sofort anwenden (vor dem ersten Bild). Gilt nur für dieses Gerät. */
@@ -20,7 +20,8 @@ window.frahmLook=function(u){
   r.dataset.theme=t;
   if(u.size&&u.size!=='m')r.dataset.size=u.size;else delete r.dataset.size;
   if(u.motion==='reduce')r.dataset.motion='reduce';else delete r.dataset.motion;
-  var c=t==='dark'?'#0E0F11':'#F4F2ED';
+  var col=u.color||'navy';if(col!=='navy')r.dataset.color=col;else delete r.dataset.color;
+  var c={navy:['#F2F4F8','#0A1324'],koralle:['#F4F2ED','#0E0F11'],gruen:['#F1F4F1','#0B1510']}[col]||['#F2F4F8','#0A1324'];c=c[t==='dark'?1:0];
   document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c});
   var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.content=t==='dark'?'black-translucent':'default';
 };
@@ -34,18 +35,19 @@ try{frahmLook(JSON.parse(localStorage.getItem('frahm-look')||'{}'))}catch(e){fra
    Ruhige, warme Papier-Optik bei Tag, tiefes Anthrazit bei Nacht.
    Schrift: Fraunces für Überschriften und Zahlen, Inter für alles andere. */
 :root{
-  --bg:#F4F2ED;--bg-2:#ECE9E2;--surface:#FFFFFF;--surface-2:#F7F5F1;--raise:#FFFFFF;
-  --ink:#17181C;--ink-2:#55585F;--ink-3:#8C8F96;--ink-4:#B9BBC0;
-  --line:rgba(23,24,28,.075);--line-2:rgba(23,24,28,.13);
-  --accent:#E2552F;--accent-ink:#FFFFFF;--accent-soft:rgba(226,85,47,.11);
-  --gold:#C08A12;--gold-soft:rgba(192,138,18,.12);
+  /* Standard: Navy */
+  --bg:#F2F4F8;--bg-2:#E6EAF1;--surface:#FFFFFF;--surface-2:#F6F8FB;--raise:#FFFFFF;
+  --ink:#0F1B33;--ink-2:#47536E;--ink-3:#8590A6;--ink-4:#B8C0CF;
+  --line:rgba(15,27,51,.075);--line-2:rgba(15,27,51,.14);
+  --accent:#1F4FA3;--accent-ink:#FFFFFF;--accent-soft:rgba(31,79,163,.09);
+  --gold:#B7861A;--gold-soft:rgba(183,134,26,.12);
   --ok:#2E8B57;--danger:#C8372D;
-  --primary:#17181C;--primary-ink:#FFFFFF;
+  --primary:#14294F;--primary-ink:#FFFFFF;
   --rest:#6B7078;--bio:#8A5A2B;--gelb:#E2B000;--papier:#2F6FD6;
-  --shadow-1:0 1px 2px rgba(20,20,25,.05),0 1px 1px rgba(20,20,25,.03);
-  --shadow-2:0 1px 2px rgba(20,20,25,.04),0 8px 24px -8px rgba(20,20,25,.10);
-  --shadow-3:0 20px 50px -12px rgba(20,20,25,.28);
-  --glass:rgba(255,255,255,.72);
+  --shadow-1:0 1px 2px rgba(15,27,51,.05),0 1px 1px rgba(15,27,51,.03);
+  --shadow-2:0 1px 2px rgba(15,27,51,.04),0 10px 28px -10px rgba(15,27,51,.14);
+  --shadow-3:0 22px 50px -12px rgba(15,27,51,.32);
+  --glass:rgba(255,255,255,.76);
   --r-s:12px;--r-m:18px;--r-l:26px;
   --serif:'Fraunces',ui-serif,Georgia,serif;
   --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -55,18 +57,36 @@ try{frahmLook(JSON.parse(localStorage.getItem('frahm-look')||'{}'))}catch(e){fra
   font-size:16px;
 }
 [data-theme="dark"]{
+  --bg:#0A1324;--bg-2:#0F1B31;--surface:#111E37;--surface-2:#16243F;--raise:#1D2D4C;
+  --ink:#EDF1F8;--ink-2:#A9B5CC;--ink-3:#6F7D99;--ink-4:#45526D;
+  --line:rgba(160,185,230,.085);--line-2:rgba(160,185,230,.16);
+  --accent:#8AB0FF;--accent-ink:#0A1324;--accent-soft:rgba(138,176,255,.14);
+  --gold:#E8B341;--gold-soft:rgba(232,179,65,.13);
+  --danger:#FF6159;
+  --primary:#E6ECF7;--primary-ink:#0F1B33;
+  --rest:#9AA0A8;--bio:#B47A43;--gelb:#F2C230;--papier:#5B93F0;
+  --shadow-1:none;--shadow-2:0 0 0 1px rgba(160,185,230,.04);--shadow-3:0 24px 60px -10px rgba(0,0,0,.65);
+  --glass:rgba(17,30,55,.76);
+  color-scheme:dark;
+}
+/* Alternative Farbe: Graphit & Koralle */
+[data-color="koralle"]{
+  --bg:#F4F2ED;--bg-2:#ECE9E2;--surface-2:#F7F5F1;
+  --ink:#17181C;--ink-2:#55585F;--ink-3:#8C8F96;--ink-4:#B9BBC0;
+  --line:rgba(23,24,28,.075);--line-2:rgba(23,24,28,.13);
+  --accent:#E2552F;--accent-ink:#FFFFFF;--accent-soft:rgba(226,85,47,.11);
+  --primary:#17181C;--glass:rgba(255,255,255,.72);
+}
+[data-color="koralle"][data-theme="dark"]{
   --bg:#0E0F11;--bg-2:#141518;--surface:#17181B;--surface-2:#1D1E22;--raise:#222328;
   --ink:#F1EFEA;--ink-2:#A9ABB1;--ink-3:#73767D;--ink-4:#4A4C52;
   --line:rgba(255,255,255,.065);--line-2:rgba(255,255,255,.12);
-  --accent:#FF6B47;--accent-soft:rgba(255,107,71,.14);
-  --gold:#E8B341;--gold-soft:rgba(232,179,65,.13);
-  --danger:#FF6159;
-  --primary:#F1EFEA;--primary-ink:#141518;
-  --rest:#9AA0A8;--bio:#B47A43;--gelb:#F2C230;--papier:#5B93F0;
-  --shadow-1:none;--shadow-2:0 0 0 1px rgba(255,255,255,.04);--shadow-3:0 24px 60px -10px rgba(0,0,0,.7);
-  --glass:rgba(28,29,33,.72);
-  color-scheme:dark;
+  --accent:#FF6B47;--accent-ink:#FFFFFF;--accent-soft:rgba(255,107,71,.14);
+  --primary:#F1EFEA;--primary-ink:#141518;--glass:rgba(28,29,33,.72);
 }
+/* Alternative Farbe: Waldgrün */
+[data-color="gruen"]{--bg:#F1F4F1;--bg-2:#E5EBE6;--ink:#122119;--ink-2:#46574C;--accent:#1F7A4D;--accent-soft:rgba(31,122,77,.1);--primary:#163A2A;--line:rgba(18,33,25,.075);--line-2:rgba(18,33,25,.14)}
+[data-color="gruen"][data-theme="dark"]{--bg:#0B1510;--bg-2:#101D16;--surface:#13221A;--surface-2:#182B21;--raise:#1F3429;--ink:#EBF3EE;--ink-2:#A6BAAD;--ink-3:#6C8274;--ink-4:#43574A;--accent:#6FD39F;--accent-ink:#0B1510;--accent-soft:rgba(111,211,159,.14);--primary:#E4F0E8;--primary-ink:#122119;--line:rgba(170,220,190,.08);--line-2:rgba(170,220,190,.15);--glass:rgba(19,34,26,.76)}
 [data-size="s"]{font-size:15px}[data-size="l"]{font-size:17.5px}[data-size="xl"]{font-size:19px}
 [data-motion="reduce"] *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -84,6 +104,11 @@ a{color:inherit}
 
 /* ---------- Kopf ---------- */
 .top{position:sticky;top:0;z-index:20;margin:0 -20px;padding:calc(var(--st) + 14px) 20px 12px;background:linear-gradient(var(--bg) 70%,rgba(0,0,0,0));}
+.top.scrolled{background:var(--glass);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);box-shadow:0 1px 0 var(--line);padding-bottom:10px}
+.top.scrolled .title{font-size:1.6rem}.top .title{transition:font-size .25s var(--ease)}
+.it.past{opacity:.5}
+.togrow{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line-2);cursor:pointer}
+.togrow .lab{flex:1}.togrow .lab b{display:block;font-weight:600;font-size:.98rem}.togrow .lab small{display:block;font-size:.8rem;color:var(--ink-3)}
 .top-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
 .title{font-family:var(--serif);font-weight:500;font-size:2.35rem;line-height:1;letter-spacing:-.025em;margin:0;font-variation-settings:'opsz' 144}
@@ -252,8 +277,8 @@ a{color:inherit}
 .tab{display:flex;align-items:center;gap:8px;height:50px;padding:0 20px;border-radius:999px;font-weight:600;font-size:.92rem;color:var(--ink-2);transition:background .25s var(--ease),color .25s,padding .25s var(--ease);position:relative}
 .tab svg{width:21px;height:21px}
 .tab[aria-current="page"]{background:var(--primary);color:var(--primary-ink)}
-.tab .badge{font-style:normal;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.fab{width:50px;height:50px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px -4px var(--accent);transition:transform .15s var(--ease)}
+.tab .badge{font-style:normal;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.68rem;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.fab{width:50px;height:50px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 8px 20px -6px var(--accent);transition:transform .15s var(--ease)}
 .fab:active{transform:scale(.9)}
 .fab svg{width:22px;height:22px}
 
@@ -499,6 +524,7 @@ function evSpan(e,k){if(!evMulti(e))return '';const n=diffDays(parse(e.date),par
 function evRange(e){return evMulti(e)?longDate(parse(e.date))+' bis '+longDate(parse(evEnd(e))):longDate(parse(e.date))}
 function personColor(n){const p=FAMILY.find(x=>x.n===n);return p?p.c:'var(--ink-3)'}
 function evColor(e){return e.persons&&e.persons.length===1?personColor(e.persons[0]):'var(--accent)'}
+function evTimeTxt(e){return e.time?(e.endTime?e.time+' – '+e.endTime:e.time)+' Uhr':''}
 function remindOf(e){return Array.isArray(e.remind)?e.remind:REMIND_DEFAULT}
 function remindLabel(e){const r=remindOf(e);return r.length?REMIND_OPTS.filter(o=>r.includes(o[0])).map(o=>o[1]).join(', ')+' vorher':'Keine Erinnerung'}
 function itemsOn(d){
@@ -513,9 +539,10 @@ function avatars(list){return list&&list.length?'<span class="avs">'+list.slice(
 function itemRow(it){
   if(it.kind==='ev'){
     const e=it.e,first=!it.k||it.k===e.date,sp=it.k?evSpan(e,it.k):'';
-    const tm=e.time&&first?'<b>'+esc(e.time)+'</b><small>Uhr</small>':'<small>'+(evMulti(e)?'mehr-<br>tägig':'ganz-<br>tägig')+'</small>';
+    const tm=e.time&&first?'<b>'+esc(e.time)+'</b><small>'+(e.endTime&&!evMulti(e)?'bis '+esc(e.endTime):'Uhr')+'</small>':'<small>'+(evMulti(e)?'mehr-<br>tägig':'ganz-<br>tägig')+'</small>';
+    const past=it.k&&it.k===key(today())&&evEnd(e)===it.k&&e.time&&((e.endTime||e.time)<nowHM());
     const meta=[sp,e.place].filter(Boolean).join(' · ');
-    return '<button class="it" style="--c:'+evColor(e)+'" data-ev="'+esc(e.id)+'"><span class="tm">'+tm+'</span><span class="bd"><b>'+esc(e.title)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+'</span>'+avatars(e.persons)+'</button>';
+    return '<button class="it'+(past?' past':'')+'" style="--c:'+evColor(e)+'" data-ev="'+esc(e.id)+'"><span class="tm">'+tm+'</span><span class="bd"><b>'+esc(e.title)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+'</span>'+avatars(e.persons)+'</button>';
   }
   if(it.kind==='bd')return '<button class="it" style="--c:var(--gold)" data-bd="'+esc(it.b.id)+'"><span class="ic" style="color:var(--gold)">'+I.cake+'</span><span class="bd"><b>'+esc(it.b.name)+' hat Geburtstag</b><span>'+(it.age>0?'wird '+it.age:'Ganztägig')+'</span></span></button>';
   return '<button class="it" style="--c:'+it.bin.c+'" data-muell="1"><span class="ic" style="color:'+it.bin.c+'">'+I.truck+'</span><span class="bd"><b>'+it.bin.n+'</b><span>'+it.bin.sub+' · am Vorabend rausstellen</span></span></button>';
@@ -775,13 +802,14 @@ function openBdaySheet(id){
 }
 
 function openEventSheet(ev,dateKey){
-  const e=ev||{},ppl=new Set(e.persons||[]),rem=new Set(remindOf(e));
+  const e=ev||{},ppl=new Set(e.persons||[]),rem=new Set(remindOf(e));let allDay=!e.time;
   const minK=key(new Date(today().getFullYear()-1,today().getMonth(),1)),maxK=key(new Date(today().getFullYear()+MAXY,today().getMonth()+1,0));
   const h='<h2>'+(ev?'Termin bearbeiten':'Neuer Termin')+'</h2><p class="sub">'+(ev?'Änderungen sehen alle sofort.':'Alle in der Familie sehen ihn sofort.')+'</p><form class="form" id="evForm">'+
     '<label class="f">Was?<input id="eTitle" maxlength="60" value="'+esc(e.title||'')+'" placeholder="z. B. Zahnarzt" autocomplete="off"></label>'+
     '<label class="f">Wo?<input id="ePlace" maxlength="80" value="'+esc(e.place||'')+'" placeholder="optional" autocomplete="off"></label>'+
     '<div class="two"><label class="f">Von<input type="date" id="eDate" value="'+esc(e.date||dateKey)+'" min="'+minK+'" max="'+maxK+'"></label><label class="f">Bis<input type="date" id="eEnd" value="'+esc(e.date?evEnd(e):dateKey)+'" min="'+esc(e.date||dateKey)+'" max="'+maxK+'"></label></div>'+
-    '<div class="two"><label class="f">Uhrzeit<input type="time" id="eTime" value="'+esc(e.time||'')+'"></label><div style="display:flex;align-items:flex-end"><p class="hint" style="margin:0 0 6px">Ohne Uhrzeit ist der Termin ganztägig.</p></div></div>'+
+    '<div class="togrow" id="eAllRow"><div class="lab"><b>Ganztägig</b><small id="eAllSub"></small></div>'+swc('eAll',allDay)+'</div>'+
+    '<div class="two" id="eTimes"'+(allDay?' hidden':'')+'><label class="f">Uhrzeit von<input type="time" id="eTime" value="'+esc(e.time||'')+'"></label><label class="f">Uhrzeit bis<input type="time" id="eEndTime" value="'+esc(e.endTime||'')+'" placeholder="optional"></label></div>'+
     '<div><p class="lbl">Wer ist dabei?</p><div class="chips">'+FAMILY.map(p=>'<button type="button" class="chip" data-p="'+p.n+'" aria-pressed="'+ppl.has(p.n)+'" style="--c:'+p.c+'"><i></i>'+p.n+'</button>').join('')+'</div></div>'+
     '<div><p class="lbl">Erinnerung aufs Handy</p><div class="chips">'+REMIND_OPTS.map(o=>'<button type="button" class="chip" data-r="'+o[0]+'" aria-pressed="'+rem.has(o[0])+'">'+o[1]+'</button>').join('')+'</div><p class="hint" style="margin-top:8px" id="remHint"></p></div>'+
     '<label class="f">Notiz<textarea id="eDesc" maxlength="500" placeholder="optional">'+esc(e.desc||'')+'</textarea></label>'+
@@ -789,7 +817,9 @@ function openEventSheet(ev,dateKey){
   const host=openSheet(h,'Termin');
   if(!ev)setTimeout(()=>{const t=$('#eTitle');if(t)t.focus()},350);
   host.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=b.dataset.p;ppl.has(n)?ppl.delete(n):ppl.add(n);b.setAttribute('aria-pressed',ppl.has(n))});
-  const hint=()=>{$('#remHint').textContent=!rem.size?'Keine Erinnerung für diesen Termin.':$('#eTime').value?'':'Ohne Uhrzeit wird von 9 Uhr aus gerechnet.'};
+  const hint=()=>{$('#remHint').textContent=!rem.size?'Keine Erinnerung für diesen Termin.':allDay?'Bei ganztägigen Terminen wird von 9 Uhr aus gerechnet.':'';$('#eAllSub').textContent=allDay?'Ausschalten, um eine Uhrzeit einzutragen':'Uhrzeit von ist Pflicht, bis ist freiwillig'};
+  const setAll=on=>{allDay=on;$('#eAll').setAttribute('aria-checked',on);$('#eTimes').hidden=on;hint();if(!on)setTimeout(()=>{const t=$('#eTime');if(t&&!t.value)t.focus()},50)};
+  $('#eAllRow').onclick=x=>{x.preventDefault();setAll(!allDay)};
   host.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const m=+b.dataset.r;rem.has(m)?rem.delete(m):rem.add(m);b.setAttribute('aria-pressed',rem.has(m));hint()});
   $('#eTime').addEventListener('input',hint);hint();
   let prevStart=$('#eDate').value;
@@ -798,14 +828,18 @@ function openEventSheet(ev,dateKey){
     if(!en.value||en.value<s)en.value=s;en.min=s;prevStart=s});
   $('#evForm').onsubmit=async x=>{
     x.preventDefault();
-    const title=$('#eTitle').value.trim(),date=$('#eDate').value,time=$('#eTime').value;
+    const title=$('#eTitle').value.trim(),date=$('#eDate').value,time=allDay?'':$('#eTime').value,endTime=allDay?'':$('#eEndTime').value;
     if(!title){$('#eTitle').focus();toast('Bitte eintragen, was ansteht');return}
     if(!/^\d{4}-\d\d-\d\d$/.test(date)||date<minK||date>maxK){$('#eDate').focus();toast('Bitte ein Datum bis '+MAXY+' Jahre im Voraus wählen');return}
     const end=$('#eEnd').value||date;
     if(!/^\d{4}-\d\d-\d\d$/.test(end)||end>maxK){$('#eEnd').focus();toast('Bitte ein gültiges Bis-Datum wählen');return}
     if(end<date){$('#eEnd').focus();toast('Das Bis-Datum liegt vor dem Von-Datum');return}
+    if(!allDay&&!/^\d\d:\d\d$/.test(time)){$('#eTime').focus();toast('Bitte die Uhrzeit „von“ eintragen oder „Ganztägig“ einschalten');return}
+    if(endTime&&!/^\d\d:\d\d$/.test(endTime)){$('#eEndTime').focus();toast('Bitte eine gültige Uhrzeit „bis“ eintragen');return}
+    if(endTime&&end===date&&endTime<=time){$('#eEndTime').focus();toast('Die Uhrzeit „bis“ liegt vor der Uhrzeit „von“');return}
     const data={title,place:$('#ePlace').value.trim(),date,time:/^\d\d:\d\d$/.test(time)?time:'',persons:FAMILY.map(p=>p.n).filter(n=>ppl.has(n)),desc:$('#eDesc').value.trim(),remind:[...rem].sort((a,b)=>b-a),at:e.at||Date.now(),by:e.by||S.name||''};
     if(end>date)data.endDate=end;
+    if(data.time&&endTime)data.endTime=endTime;
     if(!S.db)return;
     closeSheet();
     try{
@@ -819,7 +853,7 @@ function openEventDetail(id){
   const e=S.events.find(x=>x.id===id);if(!e)return;
   const fact=(ic,main,sm)=>'<div class="fact">'+ic+'<div>'+main+(sm?'<small>'+sm+'</small>':'')+'</div></div>';
   let h='<h2>'+esc(e.title)+'</h2><p class="sub">'+(()=>{const n=diffDays(today(),parse(e.date));return Math.abs(n)<=14?relDay(n):fmtShort(parse(e.date))})()+'</p><div class="facts">';
-  h+=fact(I.cal,evRange(e),e.time?(evMulti(e)?'Beginn ':'')+esc(e.time)+' Uhr':'ganztägig');
+  h+=fact(I.cal,evRange(e),e.time?(evMulti(e)&&!e.endTime?'Beginn ':'')+esc(evTimeTxt(e)):'ganztägig');
   if(e.place)h+=fact(I.pin,esc(e.place));
   if(e.persons&&e.persons.length)h+=fact(I.ppl,'<span style="display:flex;align-items:center;gap:10px">'+avatars(e.persons)+esc(e.persons.join(', '))+'</span>');
   if(e.desc)h+=fact(I.text,'<span class="desc">'+esc(e.desc)+'</span>');
@@ -843,7 +877,7 @@ function openSearch(){
     const bds=bdaysAll().filter(b=>m(b.name)).slice(0,15);
     const sh=S.shop.filter(x=>m(x.text)).slice(0,15);
     let h='';
-    evs.forEach(e=>{h+='<button class="it" style="--c:'+evColor(e)+'" data-ev="'+esc(e.id)+'"><span class="tm"><b style="font-size:.9rem">'+parse(e.date).getDate()+'.'+(parse(e.date).getMonth()+1)+'.</b><small>'+parse(e.date).getFullYear()+'</small></span><span class="bd"><b>'+esc(e.title)+'</b><span>'+esc([e.time?e.time+' Uhr':'',e.place].filter(Boolean).join(' · ')||(evEnd(e)<tk?'vorbei':''))+'</span></span></button>'});
+    evs.forEach(e=>{h+='<button class="it" style="--c:'+evColor(e)+'" data-ev="'+esc(e.id)+'"><span class="tm"><b style="font-size:.9rem">'+parse(e.date).getDate()+'.'+(parse(e.date).getMonth()+1)+'.</b><small>'+parse(e.date).getFullYear()+'</small></span><span class="bd"><b>'+esc(e.title)+'</b><span>'+esc([evTimeTxt(e),e.place].filter(Boolean).join(' · ')||(evEnd(e)<tk?'vorbei':''))+'</span></span></button>'});
     bds.forEach(b=>{h+='<button class="it" style="--c:var(--gold)" data-bd="'+esc(b.id)+'"><span class="ic" style="color:var(--gold)">'+I.cake+'</span><span class="bd"><b>'+esc(b.name)+'</b><span>Geburtstag · '+bdLabel(b)+'</span></span></button>'});
     sh.forEach(x=>{h+='<button class="it" style="--c:var(--ok)" data-shop="1"><span class="ic" style="color:var(--ok)">'+I.bag+'</span><span class="bd"><b>'+esc(x.text)+'</b><span>Einkaufsliste'+(x.done?' · gekauft':'')+'</span></span></button>'});
     box.innerHTML=h||'<p class="foot" style="text-align:center">Nichts gefunden.</p>';
@@ -893,7 +927,7 @@ async function clearBought(){
 /* ============ Einstellungen ============
    Darstellung: nur localStorage „frahm-look“.
    Benachrichtigungen: localStorage „frahm-notify“ und im eigenen Push-Abo (push/<id>). */
-const LOOK_DEF={theme:'auto',size:'m',motion:'auto'};
+const LOOK_DEF={theme:'auto',color:'navy',size:'m',motion:'auto'};
 function lookGet(){let u={};try{u=JSON.parse(lsGet('frahm-look')||'{}')||{}}catch(e){}return Object.assign({},LOOK_DEF,u)}
 S.look=lookGet();
 function lookSet(p){S.look=Object.assign({},S.look,p);lsSet('frahm-look',JSON.stringify(S.look));window.frahmLook(S.look)}
@@ -904,7 +938,7 @@ function nGet(){let n={};try{n=JSON.parse(lsGet('frahm-notify')||'{}')||{}}catch
 S.notify=nGet();
 let nSaveT;
 function nSet(p){S.notify=Object.assign({},S.notify,p);lsSet('frahm-notify',JSON.stringify(S.notify));clearTimeout(nSaveT);if(S.push==='on')nSaveT=setTimeout(pushSave,500)}
-function swc(id,on,dis){return '<button class="sw" role="switch" id="'+id+'" aria-checked="'+(!!on)+'"'+(dis?' disabled':'')+'></button>'}
+function swc(id,on,dis){return '<button type="button" class="sw" role="switch" id="'+id+'" aria-checked="'+(!!on)+'"'+(dis?' disabled':'')+'></button>'}
 function opt(em,b,sm,ctrl){return '<div class="opt">'+(em?'<span class="em" aria-hidden="true">'+em+'</span>':'')+'<div class="lab"><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</div>'+ctrl+'</div>'}
 function openSettings(){S.setOpen=true;document.body.style.overflow='hidden';renderSettings()}
 function closeSettings(){S.setOpen=false;document.body.style.overflow='';$('#setHost').innerHTML='';render()}
@@ -914,8 +948,9 @@ function renderSettings(){
   let h='<div class="set" role="dialog" aria-label="Einstellungen"'+(old?' style="animation:none"':'')+'><div class="set-in"><div class="set-head"><h1 class="title">Einstellungen</h1><button class="donebtn" id="setDone">Fertig</button></div>';
   h+='<p class="sgroup">Wer benutzt dieses Handy?</p><div class="rows"><div class="opt col"><div class="chips">'+FAMILY.filter(p=>!p.dog).map(p=>'<button class="chip" data-n="'+p.n+'" aria-pressed="'+(S.name===p.n)+'" style="--c:'+p.c+'"><i></i>'+p.n+'</button>').join('')+'</div></div></div><p class="foot">Für die Begrüßung, „Eingetragen von“ und welche Erinnerungen ankommen.</p>';
   h+='<p class="sgroup">Darstellung</p><div class="rows">'+
-     '<div class="opt col"><div class="lab"><b>Hell oder dunkel</b></div><div class="seg">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(x=>'<button data-theme="'+x[0]+'" aria-pressed="'+(u.theme===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
-     '<div class="opt col"><div class="lab"><b>Schriftgröße</b></div><div class="seg">'+[['s','Klein'],['m','Normal'],['l','Groß'],['xl','Sehr groß']].map(x=>'<button data-size="'+x[0]+'" aria-pressed="'+(u.size===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
+     '<div class="opt col"><div class="lab"><b>Hell oder dunkel</b></div><div class="seg">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(x=>'<button data-th="'+x[0]+'" aria-pressed="'+(u.theme===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
+     '<div class="opt col"><div class="lab"><b>Farbe</b></div><div class="seg">'+[['navy','Navy'],['koralle','Koralle'],['gruen','Waldgrün']].map(x=>'<button data-col="'+x[0]+'" aria-pressed="'+((u.color||'navy')===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
+     '<div class="opt col"><div class="lab"><b>Schriftgröße</b></div><div class="seg">'+[['s','Klein'],['m','Normal'],['l','Groß'],['xl','Sehr groß']].map(x=>'<button data-sz="'+x[0]+'" aria-pressed="'+(u.size===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>'+
      opt('','Weniger Bewegung','Keine Animationen',swc('setMotion',u.motion==='reduce'))+
      '</div><p class="foot">Gilt nur für dieses Handy.</p>';
   h+='<p class="sgroup">Benachrichtigungen</p><div class="rows"><div class="opt"><div class="lab"><b>Push-Nachrichten</b><small>'+(S.push==='on'?'An'+(S.name?' für '+esc(S.name):''):'Aus')+'</small></div>'+pushBody()+'</div>'+
@@ -925,13 +960,14 @@ function renderSettings(){
      (S.push==='on'?'<div class="opt"><div class="lab"><b>Test-Nachricht</b><small>So sieht eine Erinnerung aus</small></div><button class="btn ghost sm" id="ntTest">Schicken</button></div>':'')+
      '</div><p class="foot">'+(S.name?'':'Tipp: Oben auswählen, wer dieses Handy benutzt. ')+'Die Auswahl gilt nur für dieses Handy.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 10 · Kalender & Einkauf</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 11 · Kalender & Einkauf</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
   host.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.name=b.dataset.n;lsSet('frahm-name',S.name);renderSettings();toast('Moin '+S.name+'!');if(S.push==='on')pushSave()});
-  host.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{lookSet({theme:b.dataset.theme});renderSettings()});
-  host.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{lookSet({size:b.dataset.size});renderSettings()});
+  host.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{lookSet({theme:b.dataset.th});renderSettings()});
+  host.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{lookSet({color:b.dataset.col});renderSettings()});
+  host.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{lookSet({size:b.dataset.sz});renderSettings()});
   const tog=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=()=>{const on=e.getAttribute('aria-checked')!=='true';e.setAttribute('aria-checked',on);fn(on)}};
   tog('setMotion',on=>lookSet({motion:on?'reduce':'auto'}));
   NOTIFY.forEach(x=>tog('nt-'+x[0],on=>nSet({[x[0]]:on})));
@@ -1007,6 +1043,7 @@ let toastT;
 function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2400)}
 
 /* ============ Start ============ */
+const topEl=$('.top');let topS=false;window.addEventListener('scroll',()=>{const on=window.scrollY>24;if(on!==topS){topS=on;topEl.classList.toggle('scrolled',on)}},{passive:true});
 setTab('kal');render();
 let lastDay=key(today());
 setInterval(()=>{if(key(today())!==lastDay){lastDay=key(today());S.calSel=lastDay;S.calMonth=new Date(today().getFullYear(),today().getMonth(),1);render()}},60000);
