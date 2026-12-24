@@ -170,6 +170,7 @@ async function tick() {
     console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
   } catch (e) {
     token = '';
+    if (/x-access-key|E912/i.test(e.message)) { const sk = acc.secret || ''; e.message = `Secret Key passt nicht (eingegeben: ${sk.length} Zeichen)`; }
     console.log('Solar-Fehler:', e.message);
     const old = await get('config/solar').catch(() => null);
     await put('config/solar', Object.assign({}, old || {}, { ok: false, msg: e.message, errAt: Date.now() }));
