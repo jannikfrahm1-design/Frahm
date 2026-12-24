@@ -487,6 +487,91 @@ a{color:inherit}
 .sv-rstats small{font-size:.7rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .sv-goal{max-width:260px;margin:12px auto 0}.sv-goal small{display:block;font-size:.72rem;color:var(--ink-3);margin-top:5px}
 .sv-warn{background:var(--gold-soft);color:var(--ink);border-radius:var(--r-m);padding:12px 14px;font-size:.84rem;line-height:1.45}
+
+/* ============ Version 18: Feinschliff ============ */
+:root{--hol:#C23B4E;--hol-soft:rgba(194,59,78,.09)}
+[data-theme="dark"]{--hol:#FF7A8A;--hol-soft:rgba(255,122,138,.13)}
+body{font-feature-settings:'cv11','ss01'}
+::selection{background:var(--accent-soft)}
+/* Reiterwechsel weich einblenden */
+main>section:not([hidden]){animation:viewin .38s var(--ease)}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Karten: feine Lichtkante im Dunkeln */
+[data-theme="dark"] .card,[data-theme="dark"] .gl,[data-theme="dark"] .it,[data-theme="dark"] .rows,[data-theme="dark"] .sv-tile{background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 46%)}
+@media (hover:hover){
+  .it:hover,.gl:hover,.brow:hover,.srow:hover{background-color:var(--surface-2)}
+  .ib:hover,.tab:not([aria-current="page"]):hover{color:var(--ink);background:var(--surface-2)}
+  .day:hover .n{background:var(--bg-2)}
+  .day[aria-pressed="true"]:hover .n{background:var(--primary)}
+  .btn:hover{filter:brightness(1.06)}
+}
+.dock-in{transition:transform .3s var(--ease)}
+.tab[aria-current="page"]{box-shadow:0 6px 16px -8px var(--primary)}
+.fab{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent))}
+/* Lade-Platzhalter */
+.sk{position:relative;overflow:hidden;background:var(--bg-2);border-radius:8px;color:transparent!important}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:shim 1.3s infinite}
+[data-theme="dark"] .sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent)}
+@keyframes shim{to{transform:translateX(100%)}}
+.gl .sk{display:block;height:14px;margin:3px 0}.gl .sk+.sk{width:60%;height:11px}
+/* Offline-Hinweis */
+.offline{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:var(--ink-2);background:var(--gold-soft);border-radius:999px;padding:7px 12px;margin:8px 0 0;width:max-content;max-width:100%}
+.offline i{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+/* Feiertage */
+.day.hol .n{color:var(--hol);font-weight:650}
+.day.today.hol .n{color:var(--accent)}
+.it.hol{cursor:default}
+.it.hol .ic{color:var(--hol)}
+.holtag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hol);background:var(--hol-soft);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.mlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:.7rem;color:var(--ink-3);padding:8px 6px 2px}
+.mlegend span{display:inline-flex;align-items:center;gap:5px}
+.mlegend i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.cntdn{color:var(--accent)!important;font-weight:650!important}
+/* Termin-Details: Aktionen */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:-4px 0 18px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:.74rem;font-weight:600;color:var(--ink-2);transition:transform .15s var(--ease),background .2s}
+.act:active{transform:scale(.94)}
+.act svg{width:21px;height:21px;color:var(--accent)}
+.fact a{color:var(--accent);text-decoration:none;font-weight:600}
+/* Hinweis mit Rückgängig */
+.toast{display:flex;align-items:center;justify-content:center;gap:14px}
+.toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{font-weight:700;color:#9CC0FF;background:none;padding:2px 2px;white-space:nowrap}
+[data-theme="dark"] .toast button{color:#1F4FA3}
+/* Blatt nach unten wegwischen */
+.sheet.drag{transition:none!important;animation:none!important}
+.grab{cursor:grab;position:relative}
+.grab::before{content:'';position:absolute;left:-60px;right:-60px;top:-12px;bottom:-14px}
+/* Einkauf */
+.shopbar{display:flex;align-items:center;gap:12px;margin:-6px 2px 14px}
+.shopbar .prog{flex:1;height:6px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.shopbar .prog i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .6s var(--ease)}
+.shopbar small{font-size:.76rem;color:var(--ink-3);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:-8px -20px 16px;padding:2px 20px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:.82rem;font-weight:600;color:var(--ink-2);background:var(--surface);box-shadow:var(--shadow-1),inset 0 0 0 1px var(--line)}
+.quick button svg{width:13px;height:13px;color:var(--ink-3)}
+.quick button:active{transform:scale(.95)}
+.shophead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.shophead .seg{margin:0;flex:1;max-width:260px}
+.shophead .seg button{padding:7px 6px;font-size:.8rem}
+.cat{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;font-size:.7rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.cat:first-child{margin-top:4px}
+.cat span{font-size:.95rem;letter-spacing:0}
+.cat em{font-style:normal;margin-left:auto;font-weight:600;letter-spacing:0}
+.srow .t{cursor:text}
+/* Solar: Sonne und Monat */
+.sv-sun{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sv-sun span{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;color:var(--ink-2);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.sv-sun svg{width:14px;height:14px;color:var(--sun)}
+.sv-dayarc{display:block;width:100%;max-width:300px;height:auto;margin:10px auto 0;overflow:visible}
+.sv-mon{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sv-mon div{background:var(--surface-2);border-radius:14px;padding:10px 10px 11px;min-width:0}
+.sv-mon b{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-mon small{font-size:.7rem;color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-trend{font-size:.76rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.sv-trend.up{color:var(--batt);background:color-mix(in srgb,var(--batt) 14%,transparent)}
+.sv-trend.dn{color:var(--ink-2);background:var(--bg-2)}
 @media (min-width:700px){
   .scrim{align-items:center}
   .sheet{border-radius:28px;max-height:86vh;padding-bottom:22px}
@@ -517,6 +602,7 @@ a{color:inherit}
         <button class="ib" id="btnSet" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
       </div>
     </div>
+    <p class="offline" id="offline" hidden><i></i>Offline · Änderungen werden übertragen, sobald wieder Netz da ist</p>
   </header>
   <main>
     <section id="v-kal" aria-label="Kalender"></section>
@@ -525,6 +611,7 @@ a{color:inherit}
         <input id="shopIn" maxlength="60" placeholder="Was fehlt? z. B. Milch" aria-label="Neuer Eintrag" enterkeyhint="done">
         <button type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </form>
+      <div class="quick" id="shopQuick" hidden aria-label="Schnell hinzufügen"></div>
       <div id="shopBody"></div>
     </section>
     <section id="v-solar" aria-label="Solaranlage" hidden></section>
@@ -608,6 +695,14 @@ const I={
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5.5h4V20"/></svg>',
   truck:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.2v3.3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
   bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 10.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  calplus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>',
+  sunrise:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a7 7 0 0 1 14 0M2.5 18h19M12 3v4M9.5 5.5 12 3l2.5 2.5M4.6 10.6l1.4 1.4M19.4 10.6 18 12"/></svg>',
+  sunset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a7 7 0 0 1 14 0M2.5 18h19M12 3v4M9.5 4.5 12 7l2.5-2.5M4.6 10.6l1.4 1.4M19.4 10.6 18 12"/></svg>',
+  sort:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>'
 };
 function binSvg(c){return '<svg class="can" viewBox="0 0 46 56" aria-hidden="true"><rect x="5" y="9" width="36" height="5" rx="2.5" fill="'+c+'"/><rect x="18" y="4" width="10" height="5" rx="2" fill="'+c+'" opacity=".55"/><path d="M8 16h30l-2.6 33.2A4 4 0 0 1 31.4 53H14.6a4 4 0 0 1-4-3.8z" fill="'+c+'"/><path d="M17 23v22M23 23v22M29 23v22" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/></svg>'}
@@ -639,6 +734,21 @@ function bdAge(b,year){const p=bdParts(b);return p.y?year-p.y:null}
 function bdNext(b){const t=today(),p=bdParts(b);const mk=y=>new Date(y,p.m,p.m===1&&p.d===29&&!isLeap(y)?28:p.d);let n=mk(t.getFullYear());if(n<t)n=mk(t.getFullYear()+1);return n}
 function bdayOn(b,d){const p=bdParts(b);if(p.m!==d.getMonth()||(p.y&&d.getFullYear()<p.y))return false;let day=p.d;if(p.m===1&&day===29&&!isLeap(d.getFullYear()))day=28;return day===d.getDate()}
 
+/* ============ Feiertage Schleswig-Holstein ============
+   Gesetzliche Feiertage in SH (Reformationstag seit 2018). Ostern nach der Gauß'schen Osterformel (Meeus/Jones/Butcher). */
+const HOL_CACHE={};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function holidays(y){
+  if(HOL_CACHE[y])return HOL_CACHE[y];
+  const E=easter(y),o={},add=(d,n)=>{o[key(d)]=n};
+  add(new Date(y,0,1),'Neujahr');add(addDays(E,-2),'Karfreitag');add(E,'Ostersonntag');add(addDays(E,1),'Ostermontag');
+  add(new Date(y,4,1),'Tag der Arbeit');add(addDays(E,39),'Christi Himmelfahrt');add(addDays(E,49),'Pfingstsonntag');add(addDays(E,50),'Pfingstmontag');
+  add(new Date(y,9,3),'Tag der Deutschen Einheit');if(y>=2018)add(new Date(y,9,31),'Reformationstag');
+  add(new Date(y,11,25),'1. Weihnachtstag');add(new Date(y,11,26),'2. Weihnachtstag');
+  return HOL_CACHE[y]=o;
+}
+function holidayOn(d){return holidays(d.getFullYear())[key(d)]||''}
+
 /* ============ Termine ============
    Mehrtägig: e.endDate (optional) ist der letzte Tag. */
 function evEnd(e){return /^\d{4}-\d\d-\d\d$/.test(e.endDate||'')&&e.endDate>e.date?e.endDate:e.date}
@@ -652,13 +762,14 @@ function evTimeTxt(e){return e.time?(e.endTime?e.time+' – '+e.endTime:e.time)+
 function remindOf(e){return Array.isArray(e.remind)?e.remind:REMIND_DEFAULT}
 function remindLabel(e){const r=remindOf(e);return r.length?REMIND_OPTS.filter(o=>r.includes(o[0])).map(o=>o[1]).join(', ')+' vorher':'Keine Erinnerung'}
 function itemsOn(d){
-  const k=key(d),out=[];
+  const k=key(d),out=[],hn=holidayOn(d);
+  if(hn)out.push({kind:'hol',name:hn,time:''});
   S.events.filter(e=>evOn(e,k)).forEach(e=>out.push({kind:'ev',e,k,time:k===e.date?e.time||'':''}));
   bdaysAll().filter(b=>bdayOn(b,d)).forEach(b=>out.push({kind:'bd',b,time:'',age:bdAge(b,d.getFullYear())}));
   BINS.forEach(bin=>{const p=nextPickup(bin,d);if(p&&key(p)===k)out.push({kind:'muell',bin,time:''})});
   return out.sort((a,b)=>a.time.localeCompare(b.time));
 }
-function dotColor(it){return it.kind==='ev'?evColor(it.e):it.kind==='bd'?'var(--gold)':it.bin.c}
+function dotColor(it){return it.kind==='ev'?evColor(it.e):it.kind==='bd'?'var(--gold)':it.kind==='hol'?'var(--hol)':it.bin.c}
 function avatars(list){return list&&list.length?'<span class="avs">'+list.slice(0,4).map(n=>'<span class="av" style="--c:'+personColor(n)+'" title="'+esc(n)+'">'+esc(String(n).slice(0,1))+'</span>').join('')+'</span>':''}
 function itemRow(it){
   if(it.kind==='ev'){
@@ -668,6 +779,7 @@ function itemRow(it){
     const meta=[sp,e.place].filter(Boolean).join(' · ');
     return '<button class="it'+(past?' past':'')+'" style="--c:'+evColor(e)+'" data-ev="'+esc(e.id)+'"><span class="tm">'+tm+'</span><span class="bd"><b>'+esc(e.title)+'</b>'+(meta?'<span>'+esc(meta)+'</span>':'')+'</span>'+avatars(e.persons)+'</button>';
   }
+  if(it.kind==='hol')return '<div class="it hol" style="--c:var(--hol)"><span class="ic">'+I.flag+'</span><span class="bd"><b>'+esc(it.name)+'</b><span>Feiertag in Schleswig-Holstein</span></span></div>';
   if(it.kind==='bd')return '<button class="it" style="--c:var(--gold)" data-bd="'+esc(it.b.id)+'"><span class="ic" style="color:var(--gold)">'+I.cake+'</span><span class="bd"><b>'+esc(it.b.name)+' hat Geburtstag</b><span>'+(it.age>0?'wird '+it.age:'Ganztägig')+'</span></span></button>';
   return '<button class="it" style="--c:'+it.bin.c+'" data-muell="1"><span class="ic" style="color:'+it.bin.c+'">'+I.truck+'</span><span class="bd"><b>'+it.bin.n+'</b><span>'+it.bin.sub+' · am Vorabend rausstellen</span></span></button>';
 }
@@ -771,6 +883,51 @@ function svFlowSvg(s){
   if(hasB)h+=node('batt','var(--batt)',ic.batt,Math.round(s.soc)+' %',f.batt>0?'LÄDT '+fmtW(f.batt):f.batt<0?'ENTLÄDT '+fmtW(-f.batt):'AKKU');
   return h+'</svg>';
 }
+/* Sonnenauf- und -untergang für Todendorf (53,69° N · 10,34° O), Sonnenaufgangsgleichung mit Refraktion (−0,833°).
+   Ergebnis in Minuten seit Mitternacht Ortszeit; Genauigkeit etwa ±1 Minute. */
+const SV_LAT=53.69,SV_LON=10.34,SUN_CACHE={};
+function sunTimes(d){
+  const k=key(d);if(SUN_CACHE[k])return SUN_CACHE[k];
+  const rad=Math.PI/180,noonUtc=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12),J=noonUtc/864e5+2440587.5;
+  const n=Math.round(J-2451545+0.0008),Js=n-SV_LON/360,M=(357.5291+0.98560028*Js)%360;
+  const C=1.9148*Math.sin(M*rad)+0.02*Math.sin(2*M*rad)+0.0003*Math.sin(3*M*rad),lam=(M+C+180+102.9372)%360;
+  const Jt=2451545+Js+0.0053*Math.sin(M*rad)-0.0069*Math.sin(2*lam*rad),dec=Math.asin(Math.sin(lam*rad)*Math.sin(23.4397*rad));
+  const cw=(Math.sin(-0.833*rad)-Math.sin(SV_LAT*rad)*Math.sin(dec))/(Math.cos(SV_LAT*rad)*Math.cos(dec));
+  const toMin=j=>{const t=new Date((j-2440587.5)*864e5);return t.getHours()*60+t.getMinutes()+t.getSeconds()/60};
+  if(cw>1||cw<-1)return SUN_CACHE[k]=null;
+  const w=Math.acos(cw)/rad;
+  return SUN_CACHE[k]={rise:toMin(Jt-w/360),set:toMin(Jt+w/360),noon:toMin(Jt)};
+}
+function svSunHtml(){
+  const st=sunTimes(today());if(!st)return '';
+  const n=new Date(),nt=n.getHours()*60+n.getMinutes(),len=st.set-st.rise,left=st.set-nt;
+  const dur=m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0')+' Std.';
+  const y=sunTimes(addDays(today(),-1)),dd=y?Math.round((len-(y.set-y.rise))*60):0;
+  return '<div class="sv-sun"><span>'+I.sunrise+svHM(st.rise)+'</span><span>'+I.sunset+svHM(st.set)+'</span>'+
+    '<span>'+(nt<st.rise?'Tageslicht heute '+dur(len):left>0?'noch '+dur(left)+' Tageslicht':'Tag war '+dur(len)+' lang')+'</span>'+
+    (Math.abs(dd)>=10?'<span>'+(dd>0?'+':'−')+(Math.abs(dd)>=60?Math.floor(Math.abs(dd)/60)+' Min. '+(Math.abs(dd)%60)+' Sek.':Math.abs(dd)+' Sek.')+' zu gestern</span>':'')+'</div>';
+}
+/* Monatsübersicht aus den Tagessummen (config/solarTage, bis zu 60 Tage) */
+function svMonth(s){
+  const days=Object.assign({},(S.solarTage&&S.solarTage.days)||{});const t=today(),tk=key(t);if(s.today!=null)days[tk]=Object.assign({},days[tk],{pv:s.today});
+  const ym=tk.slice(0,7),pm=key(new Date(t.getFullYear(),t.getMonth()-1,1)).slice(0,7);
+  const inM=p=>Object.keys(days).filter(k=>k.startsWith(p)&&days[k]&&days[k].pv!=null);
+  const cur=inM(ym),prev=inM(pm),sum=ks=>ks.reduce((a,k)=>a+days[k].pv,0);
+  if(!cur.length)return '';
+  const cs=sum(cur),avg=cs/cur.length,best=cur.reduce((a,k)=>days[k].pv>days[a].pv?k:a,cur[0]);
+  const dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),fc=avg*dim;
+  const sameP=prev.filter(k=>+k.slice(8)<=t.getDate());let trend='';
+  if(sameP.length>=Math.min(t.getDate(),5)&&sum(sameP)>0){const pc=Math.round((cs/sum(sameP)-1)*100);trend='<span class="sv-trend '+(pc>=0?'up':'dn')+'">'+(pc>=0?'+':'')+pc+' % zum Vormonat</span>'}
+  const W=340,H=110,T=8,B=18,ih=H-T-B,bw=W/dim,mx=Math.max(1000,...cur.map(k=>days[k].pv));
+  let g='<svg class="sv-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ertrag je Tag im '+MO[t.getMonth()]+'">';
+  for(let i=1;i<=dim;i++){const k=ym+'-'+String(i).padStart(2,'0'),v=days[k]&&days[k].pv,bh=v?Math.max(2,v/mx*ih):2,isT=k===tk;
+    g+='<rect x="'+((i-1)*bw+1.2).toFixed(1)+'" y="'+(T+ih-bh).toFixed(1)+'" width="'+Math.max(1,bw-2.4).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" fill="'+(v?'var(--sun)':'var(--line-2)')+'" opacity="'+(isT?1:v?.6:1)+'"/>';
+    if(i===1||i===dim||(i%5===0&&dim-i>=3))g+='<text class="ax" x="'+((i-.5)*bw).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle"'+(isT?' style="font-weight:700;fill:var(--ink)"':'')+'>'+i+'.</text>'}
+  g+='</svg>';
+  return '<div class="card"><h3>'+MO[t.getMonth()]+'<span>'+fmtWh(cs)+trend+'</span></h3>'+g+
+    '<div class="sv-mon"><div><b>'+fmtWh(avg)+'</b><small>Ø pro Tag</small></div><div><b>'+fmtWh(days[best].pv)+'</b><small>Bester · '+(+best.slice(8))+'.</small></div><div><b>'+(cur.length>=3?'≈ '+fmtWh(fc):'–')+'</b><small>Prognose Monat</small></div></div>'+
+    (prev.length?'<p class="sv-note" style="margin:10px 0 0">'+MO[(t.getMonth()+11)%12]+': '+fmtWh(sum(prev))+' an '+prev.length+' erfassten Tagen</p>':'<p class="sv-note" style="margin:10px 0 0">Die Übersicht füllt sich mit jedem Tag.</p>')+'</div>';
+}
 const SV_RANGES=[['day','Tag'],[720,'12 Std'],[180,'3 Std'],[60,'1 Std'],[30,'30 Min'],[15,'15 Min'],[5,'5 Min']];
 function svSmooth(P){ // weiche Kurve (monoton, schießt nicht über)
   if(P.length<3)return P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
@@ -806,6 +963,9 @@ function svChart(pts,range){
   if(hasSoc){[0,50,100].forEach(v=>h+='<text class="ax" x="'+(L+iw+6)+'" y="'+(Ys(v)+3)+'" style="fill:var(--batt)">'+v+'%</text>')}
   const span=w.t1-w.t0,tick=range==='day'?180:span>=720?120:span>=180?30:span>=60?15:span>=30?5:span>=15?5:1;
   for(let t=Math.ceil(w.t0/tick)*tick;t<=w.t1;t+=tick){const x=X(t);if(x<L+8||x>L+iw-8)continue;h+='<line class="grd" x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ih)+'" stroke-dasharray="2 4"/><text class="ax" x="'+x+'" y="'+(H-6)+'" text-anchor="middle">'+(range==='day'?Math.floor(t/60)+' Uhr':svHM(t))+'</text>'}
+  if(range==='day'){const st=sunTimes(today());if(st){const sh=(a,b)=>b>a?'<rect x="'+X(a)+'" y="'+T+'" width="'+(X(b)-X(a))+'" height="'+ih+'" fill="var(--ink)" opacity=".045"/>':'';
+    h+=sh(w.t0,Math.max(w.t0,st.rise))+sh(Math.min(w.t1,st.set),w.t1);
+    [[st.rise,'Aufgang'],[st.set,'Untergang']].forEach(([m,a])=>{if(m>w.t0&&m<w.t1)h+='<text class="ax" x="'+X(m)+'" y="'+(T+22)+'" text-anchor="middle" style="fill:var(--sun);font-weight:700;font-size:9px">'+(a==='Aufgang'?'↑':'↓')+' ☀ '+svHM(m)+'</text>'})}}
   h+='<g clip-path="url(#svClip)">';
   const pv=P.filter(p=>p.pv!=null).map(p=>[X(p.t),Y(p.pv)]);
   if(hasLoad){const ld=P.filter(p=>p.load!=null).map(p=>[X(p.t),Y(p.load)]);if(ld.length>1){const c=svSmooth(ld);h+='<path d="'+c+' L'+ld[ld.length-1][0]+' '+Y(0)+' L'+ld[0][0]+' '+Y(0)+'Z" fill="url(#svL)"/><path d="'+c+'" fill="none" stroke="var(--home)" stroke-width="2" stroke-linejoin="round"/>'}}
@@ -928,10 +1088,10 @@ function renderSolar(){
   const fresh=min<=15&&s.ok!==false;
   let h='<div class="sv">';
   if(s.ok===false)h+='<div class="sv-warn">Gerade kommen keine neuen Werte an'+(s.msg?' ('+esc(s.msg)+')':'')+'. Angezeigt wird der letzte Stand von '+hm+' Uhr.</div>';
-  const hr=new Date().getHours(),night=(s.pv||0)<20&&(hr<8||hr>=17);
+  const hr=new Date().getHours(),sun=sunTimes(today()),ntm=new Date().getHours()*60+new Date().getMinutes(),night=(s.pv||0)<20&&(sun?(ntm<sun.rise-20||ntm>sun.set+20):(hr<8||hr>=17));
   const moon='<svg class="sv-moon" viewBox="0 0 80 80"><defs><radialGradient id="svM" cx="35%" cy="35%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9CFEA"/></radialGradient></defs><circle cx="40" cy="40" r="26" fill="url(#svM)"/><circle cx="52" cy="32" r="22" fill="var(--surface)"/><circle cx="14" cy="16" r="1.6" fill="var(--ink-3)"/><circle cx="66" cy="62" r="1.3" fill="var(--ink-3)"/><circle cx="70" cy="14" r="1" fill="var(--ink-3)"/></svg>';
-  h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. Morgen früh geht es weiter.</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'">'+svAge(s.at)+'</span></span></div>'+
-    (()=>{const dd=(S.solarTage&&S.solarTage.days)||{},tk=key(today());let best=0;for(const k in dd)if(k!==tk&&dd[k]&&dd[k].pv>best)best=dd[k].pv;if(!best||s.today==null)return '';const pc=Math.round(s.today/best*100);return '<div class="sv-goal"><div class="sv-bar" style="--c:var(--sun)"><i style="width:'+Math.min(100,pc)+'%"></i></div><small>'+(pc>=100?'🏆 Neuer Rekordtag!':pc+' % vom besten Tag ('+fmtWh(best)+')')+'</small></div>'})()+'<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div></div>';
+  h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. '+(()=>{const tm=sunTimes(addDays(today(),ntm>720?1:0));return tm?(ntm>720?'Morgen':'Heute')+' geht die Sonne um '+svHM(tm.rise)+' Uhr auf.':'Morgen früh geht es weiter.'})()+'</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'">'+svAge(s.at)+'</span></span></div>'+
+    (()=>{const dd=(S.solarTage&&S.solarTage.days)||{},tk=key(today());let best=0;for(const k in dd)if(k!==tk&&dd[k]&&dd[k].pv>best)best=dd[k].pv;if(!best||s.today==null)return '';const pc=Math.round(s.today/best*100);return '<div class="sv-goal"><div class="sv-bar" style="--c:var(--sun)"><i style="width:'+Math.min(100,pc)+'%"></i></div><small>'+(pc>=100?'🏆 Neuer Rekordtag!':pc+' % vom besten Tag ('+fmtWh(best)+')')+'</small></div>'})()+'<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div>'+svSunHtml()+'</div>';
   if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+(s.load==null?'<p class="sv-note" style="margin:6px 0 0">Für Haus und Netz liefert Sungrow gerade keine Live-Werte. Sie erscheinen, sobald sich die Tageszähler bewegen.</p>':'')+'</div>';
   { const rg=S.svRange||'day',w=svWin(pts,rg),st=svStats(w);
     h+='<div class="card"><h3>Verlauf<span>'+(rg==='day'?'heute':'letzte '+SV_RANGES.find(x=>x[0]===rg)[1])+'</span></h3>'+
@@ -950,12 +1110,12 @@ function renderSolar(){
     h+='<div class="card"><h3>Akku<span>'+(f.batt>0?'lädt mit '+fmtW(f.batt):f.batt<0?'entlädt mit '+fmtW(-f.batt):'ruht')+'</span></h3><div class="sv-batt" style="--c:'+c+'"><div class="cell"><i style="width:'+Math.max(2,Math.min(100,s.soc))+'%"></i></div><b>'+Math.round(s.soc)+' %</b></div></div>'}
   const D=svDays(Object.assign({},S.solarTage&&S.solarTage.days,s.today!=null?{[key(today())]:{pv:s.today}}:{}));
   h+='<div class="card"><h3>Letzte 14 Tage<span>'+(D.n?fmtWh(D.sum)+' gesamt':'')+'</span></h3>'+D.svg+(D.n<2?'<p class="sv-note" style="margin-top:8px">Die Balken füllen sich ab heute jeden Tag.</p>':'')+'</div>';
-  h+=svMoney(s)+svEco(s)+svRecords(s,pts);
+  h+=svMonth(s)+svMoney(s)+svEco(s)+svRecords(s,pts);
   h+='<p class="sv-note">'+(s.name?esc(s.name)+' · ':'')+'Stand '+hm+' Uhr · prüft alle 2 Minuten auf neue Werte<br>Daten von iSolarCloud (Sungrow liefert etwa alle 5 Minuten neue Zahlen)</p></div>';
   el.innerHTML=h;
   const pb=$('#svPrice');if(pb)pb.onclick=openSolarPrices;
   el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const v=b.dataset.rg;S.svRange=v==='day'?'day':+v;lsSet('frahm-svrange',String(S.svRange));renderSolar()});
-  const ab=el.querySelector('.sv-rng [aria-pressed="true"]');if(ab)ab.scrollIntoView({block:'nearest',inline:'center'});
+  const ab=el.querySelector('.sv-rng [aria-pressed="true"]');if(ab){const rg=ab.parentElement;rg.scrollLeft=Math.max(0,ab.offsetLeft-(rg.clientWidth-ab.offsetWidth)/2)} // nur die Leiste verschieben, nicht die Seite
   svBindChart();
 }
 function svAge(at){const sec=Math.max(0,Math.round((Date.now()-at)/1000));if(sec<60)return 'vor '+sec+' Sek.';const m=Math.floor(sec/60);if(m<60)return 'vor '+m+':'+String(sec%60).padStart(2,'0')+' Min.';const d=new Date(at);return 'Stand '+svHM(d.getHours()*60+d.getMinutes())+' Uhr'}
@@ -980,14 +1140,24 @@ function renderCal(){
   if(S.calTab==='geburtstage')renderGeb();else if(S.calTab==='muell')renderMuell();else renderTermine();
 }
 
+function bindGlance(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('ev:'))openEventDetail(g.slice(3));else if(g==='muell'){S.calTab='muell';renderCal()}else if(g==='bd'){S.calTab='geburtstage';renderCal()}})}
+// Countdown im Überblick jede Minute auffrischen (ohne den Rest neu aufzubauen)
+setInterval(()=>{const g=$('.glance');if(!g||document.hidden||!S.evLoaded)return;const tmp=document.createElement('div');tmp.innerHTML=glanceHtml();const n=tmp.firstChild;g.replaceWith(n);bindGlance(n)},60000);
 function glanceHtml(){
   const t=today(),tk=key(t),nh=nowHM();
   const ev=S.events.filter(e=>evEnd(e)>=tk&&!(e.date===tk&&e.time&&e.time<nh&&!evMulti(e))).sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00')))[0];
   const up=upcoming(),m=up[0],mAll=m?up.filter(x=>key(x.d)===key(m.d)):[];
   const bl=bdaysAll().map(b=>({b,n:bdNext(b)})).sort((a,b)=>a.n-b.n),bn=bl[0];
   const card=(go,c,k,b,s)=>'<button class="gl" data-go="'+go+'" style="--c:'+c+'"><span class="k"><i></i>'+k+'</span><b>'+b+'</b><small>'+s+'</small></button>';
+  if(!S.evLoaded&&S.canWrite!==false){const sk=k=>'<div class="gl" aria-hidden="true"><span class="k"><i style="background:var(--line-2)"></i>'+k+'</span><span class="sk">&nbsp;</span><span class="sk">&nbsp;</span></div>';return '<div class="glance" aria-busy="true">'+sk('Termin')+sk('Abfuhr')+sk('Geburtstag')+'</div>'}
   let h='<div class="glance">';
-  h+=ev?card('ev:'+esc(ev.id),evColor(ev),'Termin',esc(ev.title),(ev.date<=tk?'Heute':relDay(diffDays(t,parse(ev.date))))+(ev.time&&ev.date>=tk?' · '+esc(ev.time):'')):card('','var(--accent)','Termin','Nichts geplant','Freie Bahn');
+  let evSub='';
+  if(ev){
+    evSub=(ev.date<=tk?'Heute':relDay(diffDays(t,parse(ev.date))))+(ev.time&&ev.date>=tk?' · '+esc(ev.time):'');
+    if(ev.date===tk&&ev.time){const [hh,mm]=ev.time.split(':').map(Number),now=new Date(),mins=hh*60+mm-(now.getHours()*60+now.getMinutes());
+      if(mins>0&&mins<=240)evSub='<span class="cntdn">in '+(mins>=60?Math.floor(mins/60)+' Std. '+(mins%60?mins%60+' Min.':''):mins+' Min.')+'</span>'}
+  }
+  h+=ev?card('ev:'+esc(ev.id),evColor(ev),'Termin',esc(ev.title),evSub):card('','var(--accent)','Termin','Nichts geplant','Freie Bahn');
   h+=m?card('muell',m.b.c,'Abfuhr',esc(mAll.map(x=>x.b.n).join(', ')),relDay(diffDays(t,m.d))):card('muell','var(--rest)','Abfuhr','Eintragen','Noch keine Termine');
   h+=bn?card('bd',  'var(--gold)','Geburtstag',esc(bn.b.name),relDay(diffDays(t,bn.n))):card('bd','var(--gold)','Geburtstag','–','');
   return h+'</div>';
@@ -1060,14 +1230,15 @@ function renderTermine(){
   for(let i=0;i<42;i++){
     const d=addDays(start,i);if(i===35&&d.getMonth()!==mo)break;
     const k=key(d),its=itemsOn(d),seen=new Set(),dots=[];
-    its.forEach(x=>{const c=dotColor(x);if(!seen.has(c)&&dots.length<3){seen.add(c);dots.push('<i style="--c:'+c+'"></i>')}});
+    its.forEach(x=>{if(x.kind==='hol')return;const c=dotColor(x);if(!seen.has(c)&&dots.length<3){seen.add(c);dots.push('<i style="--c:'+c+'"></i>')}});
     const we=d.getDay()===0||d.getDay()===6;
-    g+='<button class="day'+(d.getMonth()!==mo?' out':'')+(we?' we':'')+(k===key(t)?' today':'')+'" data-day="'+k+'" aria-pressed="'+(k===S.calSel)+'" aria-label="'+d.getDate()+'. '+MO[d.getMonth()]+(its.length?', '+its.length+(its.length===1?' Eintrag':' Einträge'):'')+'"><span class="n">'+d.getDate()+'</span><span class="dots">'+dots.join('')+'</span></button>';
+    g+='<button class="day'+(d.getMonth()!==mo?' out':'')+(we?' we':'')+(k===key(t)?' today':'')+(holidayOn(d)?' hol':'')+'" data-day="'+k+'" aria-pressed="'+(k===S.calSel)+'" aria-label="'+d.getDate()+'. '+MO[d.getMonth()]+(its.length?', '+its.length+(its.length===1?' Eintrag':' Einträge'):'')+'"><span class="n">'+d.getDate()+'</span><span class="dots">'+dots.join('')+'</span></button>';
   }
   g+='</div>';
   const sel=parse(S.calSel),its=itemsOn(sel),isToday=S.calSel===key(t),inMonth=y===t.getFullYear()&&mo===t.getMonth();
   let h=statusNote()+glanceHtml()+solarHtml();
   h+='<div class="card month"><div class="mhead"><h3>'+MO[mo]+' <span>'+y+'</span></h3><div class="mnav"><button id="mPrev" aria-label="Voriger Monat" '+(m<=minM?'disabled':'')+'>'+I.left+'</button><button id="mNext" aria-label="Nächster Monat" '+(m>=maxM?'disabled':'')+'>'+I.right+'</button></div></div>'+g+
+    '<div class="mlegend"><span style="--c:var(--accent)"><i></i>Termin</span><span style="--c:var(--gold)"><i></i>Geburtstag</span><span style="--c:var(--rest)"><i></i>Müll</span><span style="color:var(--hol);font-weight:650">Rot = Feiertag</span></div>'+
     ((isToday&&inMonth)?'':'<div class="mfoot"><button class="pillbtn" id="calToday">Zu heute</button></div>')+'</div>';
   const rd=diffDays(t,sel);
   h+='<div class="dayhead"><h2>'+(Math.abs(rd)<=2?relDay(rd)+' <span>· '+fmtShort(sel)+'</span>':fmtShort(sel)+(sel.getFullYear()!==t.getFullYear()?' <span>'+sel.getFullYear()+'</span>':''))+'</h2></div>';
@@ -1080,7 +1251,7 @@ function renderTermine(){
   const ct=$('#calToday');if(ct)ct.onclick=()=>{S.calSel=key(t);S.calMonth=new Date(t.getFullYear(),t.getMonth(),1);renderTermine()};
   box.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.calSel=b.dataset.day;const d=parse(S.calSel);if(d.getMonth()!==mo)S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);renderTermine()});
   const sc=$('#solarCard');if(sc)sc.onclick=()=>setTab('solar');
-  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('ev:'))openEventDetail(g.slice(3));else if(g==='muell'){S.calTab='muell';renderCal()}else if(g==='bd'){S.calTab='geburtstage';renderCal()}});
+  bindGlance(box);
   bindItems(box.querySelector('.list')||box);
   const ae=$('#addEv');if(ae)ae.onclick=()=>openEventSheet(null,S.calSel);
   // Wischen auf dem Monat blättert
@@ -1187,6 +1358,11 @@ function openSheet(inner,label){
   $('#scrim').addEventListener('click',x=>{if(x.target.id==='scrim')closeSheet()});
   host.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet());
   document.body.style.overflow='hidden';
+  // Nach unten wischen schließt das Blatt (nur wenn es ganz oben steht)
+  const sh=host.querySelector('.sheet');let y0=null,dy=0;
+  sh.addEventListener('touchstart',e=>{const t=e.target;if(sh.scrollTop>0||t.closest('input,textarea,select,.chips,.sv-cw')){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&sh.scrollTop<=0){sh.classList.add('drag');sh.style.transform='translateY('+dy+'px)'}},{passive:true});
+  sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.classList.remove('drag');if(dy>110){sh.style.transition='transform .22s var(--ease)';sh.style.transform='translateY(100%)';const sc=$('#scrim');if(sc)sc.style.transition='opacity .22s',sc.style.opacity='0';setTimeout(()=>closeSheet(true),220)}else{sh.style.transition='transform .25s var(--ease)';sh.style.transform='';setTimeout(()=>{sh.style.transition=''},260)}});
   return host;
 }
 function closeSheet(now){
@@ -1226,7 +1402,7 @@ function openBdaySheet(id){
   openSheet(h,'Geburtstag');
   if(!editable)return;
   if(!b)setTimeout(()=>{const n=$('#bdName');if(n)n.focus()},350);
-  const dl=$('#bdDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await S.db.collection('birthdays').doc(b.id).delete();toast('Geburtstag gelöscht')}catch(e){handleWriteError(e)}});
+  const dl=$('#bdDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await S.db.collection('birthdays').doc(b.id).delete();haptic(12);undoable('birthdays',b.id,b,'Geburtstag gelöscht')}catch(e){handleWriteError(e)}});
   $('#bdForm').onsubmit=async x=>{
     x.preventDefault();const n=$('#bdName').value.trim();
     if(!n){toast('Bitte einen Namen eingeben');return}
@@ -1239,10 +1415,10 @@ function openBdaySheet(id){
   };
 }
 
-function openEventSheet(ev,dateKey){
-  const e=ev||{},ppl=new Set(e.persons||[]),rem=new Set(remindOf(e));let allDay=!e.time;
+function openEventSheet(ev,dateKey,tpl){
+  const e=ev||tpl||{},ppl=new Set(e.persons||[]),rem=new Set(remindOf(e));let allDay=!e.time;
   const minK=key(new Date(today().getFullYear()-1,today().getMonth(),1)),maxK=key(new Date(today().getFullYear()+MAXY,today().getMonth()+1,0));
-  const h='<h2>'+(ev?'Termin bearbeiten':'Neuer Termin')+'</h2><p class="sub">'+(ev?'Änderungen sehen alle sofort.':'Alle in der Familie sehen ihn sofort.')+'</p><form class="form" id="evForm">'+
+  const h='<h2>'+(ev?'Termin bearbeiten':tpl?'Termin duplizieren':'Neuer Termin')+'</h2><p class="sub">'+(ev?'Änderungen sehen alle sofort.':tpl?'Datum anpassen und speichern. Das Original bleibt unverändert.':'Alle in der Familie sehen ihn sofort.')+'</p><form class="form" id="evForm">'+
     '<label class="f">Was?<input id="eTitle" maxlength="60" value="'+esc(e.title||'')+'" placeholder="z. B. Zahnarzt" autocomplete="off"></label>'+
     '<label class="f">Wo?<input id="ePlace" maxlength="80" value="'+esc(e.place||'')+'" placeholder="optional" autocomplete="off"></label>'+
     '<div class="two"><label class="f">Von<input type="date" id="eDate" value="'+esc(e.date||dateKey)+'" min="'+minK+'" max="'+maxK+'"></label><label class="f">Bis<input type="date" id="eEnd" value="'+esc(e.date?evEnd(e):dateKey)+'" min="'+esc(e.date||dateKey)+'" max="'+maxK+'"></label></div>'+
@@ -1292,15 +1468,51 @@ function openEventDetail(id){
   const fact=(ic,main,sm)=>'<div class="fact">'+ic+'<div>'+main+(sm?'<small>'+sm+'</small>':'')+'</div></div>';
   let h='<h2>'+esc(e.title)+'</h2><p class="sub">'+(()=>{const n=diffDays(today(),parse(e.date));return Math.abs(n)<=14?relDay(n):fmtShort(parse(e.date))})()+'</p><div class="facts">';
   h+=fact(I.cal,evRange(e),e.time?(evMulti(e)&&!e.endTime?'Beginn ':'')+esc(evTimeTxt(e)):'ganztägig');
-  if(e.place)h+=fact(I.pin,esc(e.place));
+  if(e.place)h+=fact(I.pin,'<a href="'+esc(mapUrl(e.place))+'" target="_blank" rel="noopener">'+esc(e.place)+'</a>','In Karten öffnen');
   if(e.persons&&e.persons.length)h+=fact(I.ppl,'<span style="display:flex;align-items:center;gap:10px">'+avatars(e.persons)+esc(e.persons.join(', '))+'</span>');
   if(e.desc)h+=fact(I.text,'<span class="desc">'+esc(e.desc)+'</span>');
   h+=fact(I.bell,esc(remindLabel(e)));
   if(e.by)h+=fact(I.user,'Eingetragen von '+esc(e.by));
-  h+='</div><div class="btns">'+(S.canWrite?'<button class="btn" id="evEdit">Bearbeiten</button><button class="btn danger" id="evDel">Löschen</button>':'<button class="btn ghost" data-close>Schließen</button>')+'</div>';
+  h+='</div><div class="acts">'+
+    '<button class="act" id="evShare">'+I.share+'Teilen</button>'+
+    '<button class="act" id="evIcs">'+I.calplus+'Ins Handy</button>'+
+    (S.canWrite?'<button class="act" id="evDup">'+I.copy+'Duplizieren</button>':'')+
+    (e.place?'<a class="act" style="text-decoration:none" href="'+esc(mapUrl(e.place))+'" target="_blank" rel="noopener">'+I.map+'Route</a>':'')+
+    '</div><div class="btns">'+(S.canWrite?'<button class="btn" id="evEdit">Bearbeiten</button><button class="btn danger" id="evDel">Löschen</button>':'<button class="btn ghost" data-close>Schließen</button>')+'</div>';
   openSheet(h,'Termin');
   const ed=$('#evEdit');if(ed)ed.onclick=()=>{closeSheet(true);openEventSheet(e,e.date)};
-  const dl=$('#evDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await S.db.collection('events').doc(e.id).delete();toast('Termin gelöscht')}catch(err){handleWriteError(err)}});
+  $('#evShare').onclick=()=>shareText(e.title,eventText(e));
+  $('#evIcs').onclick=()=>exportIcs(e);
+  const du=$('#evDup');if(du)du.onclick=()=>{closeSheet(true);const c=Object.assign({},e);delete c.id;delete c.at;delete c.by;openEventSheet(null,e.date,c)};
+  const dl=$('#evDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await S.db.collection('events').doc(e.id).delete();haptic(12);undoable('events',e.id,e,'Termin gelöscht')}catch(err){handleWriteError(err)}});
+}
+
+/* ============ Teilen & Export ============ */
+function mapUrl(q){return (isIOS()?'https://maps.apple.com/?q=':'https://www.google.com/maps/search/?api=1&query=')+encodeURIComponent(q)}
+function eventText(e){return [e.title,evRange(e)+(e.time?', '+evTimeTxt(e):' (ganztägig)'),e.place?'Ort: '+e.place:'',e.persons&&e.persons.length?'Dabei: '+e.persons.join(', '):'',e.desc||''].filter(Boolean).join('\n')}
+async function shareText(title,text){
+  try{if(navigator.share){await navigator.share({title,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('In die Zwischenablage kopiert')}catch(e){toast('Teilen geht hier leider nicht')}
+}
+/* Kalenderdatei (.ics, RFC 5545) – öffnet „Zum Kalender hinzufügen“ auf dem Handy */
+function exportIcs(e){
+  const ic=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1');
+  const d8=k=>k.replace(/-/g,''),fold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
+  const end=evEnd(e),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frahm//Familien-App//DE','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+e.id+'@frahm','DTSTAMP:'+stamp];
+  if(e.time){
+    const et=e.endTime||(()=>{const [h,m]=e.time.split(':').map(Number),x=Math.min(23*60+59,h*60+m+60);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')})();
+    L.push('DTSTART;TZID=Europe/Berlin:'+d8(e.date)+'T'+e.time.replace(':','')+'00','DTEND;TZID=Europe/Berlin:'+d8(end)+'T'+et.replace(':','')+'00');
+  }else L.push('DTSTART;VALUE=DATE:'+d8(e.date),'DTEND;VALUE=DATE:'+d8(key(addDays(parse(end),1))));
+  L.push('SUMMARY:'+ic(e.title));if(e.place)L.push('LOCATION:'+ic(e.place));
+  const desc=[e.persons&&e.persons.length?'Dabei: '+e.persons.join(', '):'',e.desc||''].filter(Boolean).join('\n');if(desc)L.push('DESCRIPTION:'+ic(desc));
+  // Ganztägig rechnet die App Erinnerungen ab 9 Uhr, deshalb hier um 9 Stunden (540 Min.) verschoben
+  remindOf(e).forEach(m=>{const o=e.time?m:m-540;L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ic(e.title),'TRIGGER:'+(o>=0?'-PT'+o:'PT'+(-o))+'M','END:VALARM')});
+  L.push('END:VEVENT','END:VCALENDAR');
+  const txt=L.map(fold).join('\r\n')+'\r\n',name=(e.title.replace(/[^\wäöüÄÖÜß -]/g,'').trim()||'Termin')+'.ics';
+  const blob=new Blob([txt],{type:'text/calendar;charset=utf-8'});
+  try{const f=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:e.title}).catch(()=>{});return}}catch(x){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 
 /* ============ Suche ============ */
@@ -1326,40 +1538,114 @@ function openSearch(){
 }
 
 /* ============ Einkauf ============ */
+/* Gänge in der Reihenfolge eines typischen Supermarkts. Erkennung über Wortteile, nur für die Anzeige (an den Einträgen ändert sich nichts). */
+const CATS=[
+  ['obst','🥦','Obst & Gemüse',['apfel','äpfel','banane','birne','traube','orange','zitrone','limette','mandarine','clementine','kiwi','mango','ananas','beere','melone','pfirsich','nektarine','pflaume','kirsch','avocado','tomate','gurke','paprika','salat','rucola','spinat','möhre','mohrrübe','karotte','kartoffel','zwiebel','knoblauch','lauch','porree','zucchini','aubergine','brokkoli','blumenkohl','kohl','champignon','pilz','ingwer','kräuter','petersilie','schnittlauch','basilikum','sellerie','radieschen','spargel','mais','kürbis','obst','gemüse','frühlingszwiebel','süßkartoffel','rote bete']],
+  ['brot','🥖','Brot & Backwaren',['brot','brötchen','toast','baguette','croissant','knäcke','zwieback','laugen','bagel','wrap','tortilla','kuchen','muffin','franzbrötchen']],
+  ['kuehl','🧀','Milch, Käse & Eier',['milch','joghurt','jogurt','quark','sahne','schmand','butter','margarine','käse','gouda','mozzarella','feta','parmesan','frischkäse','ei','eier','skyr','pudding','kefir','buttermilch','creme fraiche','crème','hafermilch','mascarpone','ricotta','kräuterquark','mozarella','philadelphia','doppelrahm','schlagsahne','hüttenkäse','raclette käse']],
+  ['fleisch','🥩','Fleisch, Wurst & Fisch',['fleisch','hack','wurst','würstchen','schinken','salami','aufschnitt','hähnchen','hühnchen','pute','steak','schnitzel','bacon','speck','frikadelle','lachs','fisch','thunfisch','garnele','krabben','bratwurst','leberwurst','mett','gyros','kassler','filet','schwein','rind','lamm','geschnetzeltes','roulade','braten','entenbrust','gans']],
+  ['tk','❄️','Tiefkühl',['tk','tiefkühl','pizza','eis','pommes','gefroren','fischstäbchen','rahmspinat','kroketten','buttergemüse','tiefkühlgemüse','gefroren']],
+  ['vorrat','🥫','Vorrat & Konserven',['nudel','spaghetti','pasta','reis','mehl','zucker','salz','pfeffer','gewürz','öl','essig','ketchup','mayo','senf','soße','sauce','brühe','dose','konserve','bohnen','linsen','kichererbsen','müsli','haferflocken','cornflakes','marmelade','honig','nutella','aufstrich','backpulver','hefe','tomatenmark','passierte','pesto','couscous','grieß','vanille','kakao','kaffee','tee','olivenöl','rapsöl','sonnenblumenöl','paniermehl','stärke','oliven','gurken im glas','gemüsebrühe','götterspeise','tortenguss','tortenboden','puderzucker','backmischung','streusel']],
+  ['suess','🍫','Süßes & Knabbern',['schokolade','schoko','chips','keks','kekse','gummi','bonbon','süßigkeit','nüsse','erdnüsse','flips','salzstangen','riegel','popcorn','lakritz','praline','cracker','butterkekse','yogurette','kinderschokolade','waffeln','lebkuchen','marzipan']],
+  ['getraenke','🥤','Getränke',['wasser','sprudel','saft','cola','fanta','sprite','limo','bier','wein','sekt','schorle','eistee','energy','mate','spezi','apfelschorle','getränk','alkohol','prosecco','smoothie','shots','ingwer shot','glühwein','sirup']],
+  ['drogerie','🧴','Drogerie & Haushalt',['shampoo','duschgel','seife','zahnpasta','zahnbürste','deo','creme','toilettenpapier','klopapier','küchenrolle','taschentücher','windel','spülmittel','tabs','waschmittel','weichspüler','müllbeutel','müllsack','alufolie','frischhaltefolie','backpapier','schwamm','reiniger','putzmittel','batterie','glühbirne','rasierer','tampon','binde','wattepad','pflaster','kerze','servietten','spülmaschine','gefrierbeutel','feuerzeug','geschenkpapier','weihnachtspapier','deko','geschenkband','klebeband','tesa','streichhölzer']],
+  ['tier','🐶','Für Bella',['hundefutter','hund','leckerli','kauknochen','napf','tierfutter','futter','bella']]
+];
+const CAT_CACHE={};
+function catOf(text){ // längster passender Wortteil gewinnt; kurze Wörter (bis 3 Buchstaben) nur als ganzes Wort
+  const t=String(text).toLowerCase().trim();if(t in CAT_CACHE)return CAT_CACHE[t];
+  const words=t.split(/[^a-zäöüß]+/);let best='sonst',len=0;
+  for(const c of CATS)for(const w of c[3]){const hit=w.length<=3?words.includes(w):t.includes(w);if(hit&&w.length>len){best=c[0];len=w.length}}
+  return CAT_CACHE[t]=best;
+}
+function catInfo(id){const c=CATS.find(x=>x[0]===id);return c?{e:c[1],n:c[2]}:{e:'🛒',n:'Sonstiges'}}
+/* Häufig gekauft: zählt lokal auf diesem Handy, was eingetragen wird (kein zusätzlicher Datenverkehr) */
+function shopHist(){let h={};try{h=JSON.parse(lsGet('frahm-shophist')||'{}')||{}}catch(e){}return h}
+function shopHistAdd(text){const h=shopHist(),k=String(text).trim();if(!k)return;const ex=Object.keys(h).find(x=>x.toLowerCase()===k.toLowerCase())||k;h[ex]={n:((h[ex]&&h[ex].n)||0)+1,t:Date.now()};const ks=Object.keys(h).sort((a,b)=>h[b].t-h[a].t).slice(0,120);const o={};ks.forEach(x=>o[x]=h[x]);lsSet('frahm-shophist',JSON.stringify(o))}
+function shopSuggest(q){
+  const h=shopHist(),open=new Set(S.shop.filter(x=>!x.done).map(x=>String(x.text).trim().toLowerCase()));
+  const pool={};Object.keys(h).forEach(k=>pool[k]=h[k].n*3+(Date.now()-h[k].t<30*864e5?2:0));
+  S.shop.forEach(x=>{const k=String(x.text).trim();if(k&&!Object.keys(pool).some(p=>p.toLowerCase()===k.toLowerCase()))pool[k]=1});
+  q=(q||'').trim().toLowerCase();
+  return Object.keys(pool).filter(k=>!open.has(k.toLowerCase())&&(!q||(k.toLowerCase().includes(q)&&k.toLowerCase()!==q))).sort((a,b)=>pool[b]-pool[a]||a.localeCompare(b,'de')).slice(0,12);
+}
+function renderQuick(){
+  const box=$('#shopQuick');if(!box)return;
+  const q=$('#shopIn').value,list=S.canWrite?shopSuggest(q):[];
+  box.hidden=!list.length;
+  box.innerHTML=list.map(t=>'<button type="button" data-q="'+esc(t)+'">'+I.plus+esc(t)+'</button>').join('');
+  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>addShop(b.dataset.q,true));
+}
+async function addShop(text,fromQuick){
+  text=String(text||'').trim();if(!text||!S.db)return;
+  const ex=S.shop.find(x=>String(x.text).trim().toLowerCase()===text.toLowerCase());
+  if(ex&&!ex.done){toast('„'+text+'“ steht schon auf der Liste');return}
+  haptic(6);shopHistAdd(text);
+  try{
+    if(ex)await S.db.collection('shopping').doc(ex.id).update({done:false,doneBy:'',doneAt:0});
+    else await S.db.collection('shopping').add({text,by:S.name||'',at:Date.now(),done:false});
+    if(fromQuick)toast('„'+text+'“ hinzugefügt');
+  }catch(e){handleWriteError(e);return false}
+  return true;
+}
+function openShopEdit(id){
+  const x=S.shop.find(i=>i.id===id);if(!x||!S.canWrite)return;
+  openSheet('<h2>Eintrag ändern</h2><p class="sub">'+(x.by?'Eingetragen von '+esc(x.by):'Auf der Einkaufsliste')+'</p><form class="form" id="seForm"><label class="f">Was?<input id="seText" maxlength="60" value="'+esc(x.text)+'" autocomplete="off"></label><div class="btns"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>','Eintrag ändern');
+  setTimeout(()=>{const i=$('#seText');if(i){i.focus();i.select()}},320);
+  $('#seForm').onsubmit=async e=>{e.preventDefault();const t=$('#seText').value.trim();if(!t){toast('Bitte etwas eintragen');return}closeSheet();if(t===x.text)return;try{await S.db.collection('shopping').doc(id).update({text:t});toast('Geändert')}catch(err){handleWriteError(err)}};
+}
+function shareShop(){
+  const open=S.shop.filter(x=>!x.done);if(!open.length){toast('Die Liste ist leer');return}
+  const groups={};open.forEach(x=>{const c=catOf(x.text);(groups[c]=groups[c]||[]).push(x.text)});
+  const order=[...CATS.map(c=>c[0]),'sonst'];
+  const txt='🛒 Einkaufsliste Frahm\n'+order.filter(c=>groups[c]).map(c=>'\n'+catInfo(c).n+':\n'+groups[c].map(t=>'• '+t).join('\n')).join('\n');
+  shareText('Einkaufsliste',txt);
+}
 function renderShop(){
   $('#shopIn').disabled=S.canWrite===false;
+  const byCat=lsGet('frahm-shopsort')!=='time';
   const open=S.shop.filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0)),done=S.shop.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const row=x=>'<div class="srow'+(x.done?' done':'')+'"><button class="chk" data-s="'+esc(x.id)+'" aria-label="'+esc(x.text)+(x.done?' wieder auf die Liste':' als gekauft abhaken')+'" '+(S.canWrite?'':'disabled')+'>'+I.check+'</button><div class="t"><b>'+esc(x.text)+'</b><span>'+(x.done?'Gekauft'+(x.doneBy?' von '+esc(x.doneBy):''):(x.by?'von '+esc(x.by):''))+'</span></div>'+(S.canWrite?'<button class="xbtn" data-sd="'+esc(x.id)+'" aria-label="'+esc(x.text)+' löschen">'+I.x+'</button>':'')+'</div>';
+  const row=x=>'<div class="srow'+(x.done?' done':'')+'"><button class="chk" data-s="'+esc(x.id)+'" aria-label="'+esc(x.text)+(x.done?' wieder auf die Liste':' als gekauft abhaken')+'" '+(S.canWrite?'':'disabled')+'>'+I.check+'</button><div class="t" data-se="'+esc(x.id)+'"><b>'+esc(x.text)+'</b><span>'+(x.done?'Gekauft'+(x.doneBy?' von '+esc(x.doneBy):''):(x.by?'von '+esc(x.by):''))+'</span></div>'+(S.canWrite?'<button class="xbtn" data-sd="'+esc(x.id)+'" aria-label="'+esc(x.text)+' löschen">'+I.x+'</button>':'')+'</div>';
   let h=statusNote();
+  if(S.shop.length){const pc=Math.round(done.length/S.shop.length*100);
+    h+='<div class="shopbar"><div class="prog" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:'+pc+'%"></i></div><small>'+done.length+' von '+S.shop.length+' im Wagen</small></div>'}
   if(!S.shop.length&&!S.loading)h+='<div class="card empty"><div class="art">'+I.bag+'</div><b>Die Liste ist leer</b>Oben eintippen, was fehlt. Alle sehen es sofort, und im Laden wird abgehakt.</div>';
-  if(open.length)h+='<div class="rows">'+open.map(row).join('')+'</div>';
-  else if(S.shop.length)h+='<div class="card empty" style="padding:24px"><b>Alles erledigt</b>Nichts mehr offen.</div>';
+  if(open.length){
+    h+='<div class="shophead"><div class="seg" role="group" aria-label="Sortierung"><button data-ss="cat" aria-pressed="'+byCat+'">Nach Gängen</button><button data-ss="time" aria-pressed="'+(!byCat)+'">Nach Eingabe</button></div><button class="ib" id="shopShare" aria-label="Liste teilen">'+I.share+'</button></div>';
+    if(byCat){
+      const groups={};open.forEach(x=>{const c=catOf(x.text);(groups[c]=groups[c]||[]).push(x)});
+      [...CATS.map(c=>c[0]),'sonst'].filter(c=>groups[c]).forEach(c=>{const ci=catInfo(c);h+='<p class="cat"><span>'+ci.e+'</span>'+ci.n+'<em>'+groups[c].length+'</em></p><div class="rows">'+groups[c].map(row).join('')+'</div>'});
+    }else h+='<div class="rows">'+open.map(row).join('')+'</div>';
+  }
+  else if(S.shop.length)h+='<div class="card empty" style="padding:24px"><b>Alles erledigt 🎉</b>Nichts mehr offen.</div>';
   if(done.length)h+='<div class="h"><h2>Im Wagen</h2><span class="aside">'+done.length+'</span></div><div class="rows">'+done.map(row).join('')+'</div>'+(S.canWrite?'<button class="textbtn" id="shopClear">Gekaufte von der Liste nehmen</button>':'');
   const body=$('#shopBody');body.innerHTML=h;
   body.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>toggleItem(b.dataset.s));
   body.querySelectorAll('[data-sd]').forEach(b=>arm(b,'Löschen',()=>deleteItem(b.dataset.sd)));
+  body.querySelectorAll('[data-se]').forEach(b=>b.onclick=()=>openShopEdit(b.dataset.se));
+  body.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{lsSet('frahm-shopsort',b.dataset.ss);renderShop()});
+  const sb=$('#shopShare');if(sb)sb.onclick=shareShop;
   const c=$('#shopClear');if(c)arm(c,'Wirklich alle '+done.length+' entfernen?',clearBought);
+  renderQuick();
   renderHead();
 }
+$('#shopIn').addEventListener('input',renderQuick);
 $('#shopForm').onsubmit=async ev=>{
   ev.preventDefault();const inp=$('#shopIn'),text=inp.value.trim();if(!text||!S.db)return;
-  inp.value='';
-  // Steht es schon (gekauft) auf der Liste? Dann einfach wieder auf offen setzen.
-  const ex=S.shop.find(x=>x.done&&String(x.text).trim().toLowerCase()===text.toLowerCase());
-  try{
-    if(ex)await S.db.collection('shopping').doc(ex.id).update({done:false,doneBy:'',doneAt:0});
-    else await S.db.collection('shopping').add({text,by:S.name||'',at:Date.now(),done:false});
-  }catch(e){inp.value=text;handleWriteError(e)}
+  inp.value='';renderQuick();
+  // Steht es schon (gekauft) auf der Liste? Dann einfach wieder auf offen setzen (macht addShop).
+  if(await addShop(text)===false){inp.value=text;renderQuick()}
 };
 async function toggleItem(id){
   const x=S.shop.find(i=>i.id===id);if(!x)return;
-  if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+  haptic(x.done?6:[8,40,8]);
   try{await S.db.collection('shopping').doc(id).update(x.done?{done:false,doneBy:'',doneAt:0}:{done:true,doneBy:S.name||'',doneAt:Date.now()})}catch(e){handleWriteError(e)}
 }
-async function deleteItem(id){try{await S.db.collection('shopping').doc(id).delete()}catch(e){handleWriteError(e)}}
+async function deleteItem(id){const x=S.shop.find(i=>i.id===id);try{await S.db.collection('shopping').doc(id).delete();if(x)undoable('shopping',id,x,'„'+x.text+'“ gelöscht')}catch(e){handleWriteError(e)}}
 async function clearBought(){
-  const ids=S.shop.filter(x=>x.done).map(x=>x.id);
-  try{for(const id of ids)await S.db.collection('shopping').doc(id).delete();toast(ids.length===1?'1 Eintrag entfernt':ids.length+' Einträge entfernt')}catch(e){handleWriteError(e)}
+  const items=S.shop.filter(x=>x.done).map(x=>JSON.parse(JSON.stringify(x))),ids=items.map(x=>x.id);
+  try{for(const id of ids)await S.db.collection('shopping').doc(id).delete();
+    toast(ids.length===1?'1 Eintrag entfernt':ids.length+' Einträge entfernt','Rückgängig',async()=>{try{for(const x of items){const c=Object.assign({},x);delete c.id;await S.db.collection('shopping').doc(x.id).set(c)}toast('Wiederhergestellt')}catch(e){handleWriteError(e)}})}catch(e){handleWriteError(e)}
 }
 
 /* ============ Einstellungen ============
@@ -1401,7 +1687,7 @@ function renderSettings(){
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
      '</div><p class="foot">Eigener Bereich „Solar“ unten im Menü. Neue Werte etwa alle 5 Minuten.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 17 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 18 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
@@ -1483,9 +1769,20 @@ function handleWriteError(e){
   toast('Speichern hat nicht geklappt. Nochmal versuchen.');
 }
 let toastT;
-function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2400)}
+function toast(msg,actLabel,actFn){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent='';const sp=document.createElement('span');sp.textContent=msg;t.appendChild(sp);
+  if(actLabel){const b=document.createElement('button');b.type='button';b.textContent=actLabel;b.onclick=()=>{t.hidden=true;clearTimeout(toastT);actFn()};t.appendChild(b)}
+  t.hidden=false;t.style.animation='none';void t.offsetWidth;t.style.animation='';clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},actLabel?6000:2400)}
+/* Löschen mit „Rückgängig“: das Dokument wird mit gleicher ID und gleichem Inhalt wiederhergestellt */
+function undoable(col,id,data,msg){
+  const copy=JSON.parse(JSON.stringify(data));delete copy.id;
+  toast(msg,'Rückgängig',async()=>{try{await S.db.collection(col).doc(id).set(copy);toast('Wiederhergestellt')}catch(e){handleWriteError(e)}});
+}
+function haptic(ms){if(navigator.vibrate)try{navigator.vibrate(ms||8)}catch(e){}}
 
 /* ============ Start ============ */
+function netState(){const o=$('#offline');if(o)o.hidden=navigator.onLine!==false}
+window.addEventListener('online',()=>{netState();toast('Wieder online')});window.addEventListener('offline',netState);netState();
 const topEl=$('.top');let topS=false;window.addEventListener('scroll',()=>{const on=window.scrollY>24;if(on!==topS){topS=on;topEl.classList.toggle('scrolled',on)}},{passive:true});
 setTab('kal');render();
 let lastDay=key(today());
@@ -1528,7 +1825,7 @@ function connect(){
     renderSettings();pushInit();
   },fail));
   unsubs.push(base.collection('events').onSnapshot(snap=>{
-    S.events=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>e.title&&/^\d{4}-\d\d-\d\d$/.test(e.date||''));renderCal();
+    S.events=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>e.title&&/^\d{4}-\d\d-\d\d$/.test(e.date||''));S.evLoaded=true;renderCal();
   },fail));
   unsubs.push(base.collection('birthdays').onSnapshot(snap=>{
     S.bdays=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(b=>b.name&&/^\d{4}-\d\d-\d\d$/.test(b.date||''));S.bdaysLoaded=true;renderCal();
