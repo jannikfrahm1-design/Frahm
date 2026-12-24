@@ -433,6 +433,43 @@ a{color:inherit}
 .sv-empty{text-align:center;padding:30px 20px!important}
 .sv-empty .em{font-size:2.6rem;display:block;margin-bottom:8px}
 .sv-empty p{color:var(--ink-2);font-size:.92rem;margin:6px 0 16px}
+.sv-hero.night{background:radial-gradient(120% 90% at 50% 0%,rgba(110,130,255,.16),transparent 60%),var(--surface)}
+.sv-moon{display:block;margin:8px auto 2px;width:76px;height:76px}
+.sv-donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sv-donut{text-align:center;padding:16px 10px 14px!important}
+.sv-donut svg{width:min(130px,34vw);height:auto;display:block;margin:0 auto 8px}
+.sv-donut .big{font-family:var(--serif);font-size:24px;font-weight:500;fill:var(--ink)}
+.sv-donut .sm{font-size:9.5px;font-weight:700;letter-spacing:.08em;fill:var(--ink-3)}
+.sv-donut b{display:block;font-size:.86rem;font-weight:650}
+.sv-donut small{display:block;font-size:.72rem;color:var(--ink-3);margin-top:3px;line-height:1.35}
+.sv-donut .lg{display:flex;justify-content:center;gap:10px;margin-top:8px;font-size:.7rem;color:var(--ink-2);flex-wrap:wrap}
+.sv-donut .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.sv-money{background:linear-gradient(150deg,rgba(34,160,107,.13),transparent 55%),var(--surface)}
+.sv-money .hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sv-money .eur{font-family:var(--serif);font-size:2.6rem;font-weight:500;letter-spacing:-.02em;line-height:1;color:var(--batt)}
+.sv-money .eur small{font-family:var(--sans,inherit);font-size:.8rem;color:var(--ink-2);display:block;margin-top:6px;letter-spacing:0}
+.sv-periods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.sv-periods div{background:var(--surface-2);border-radius:14px;padding:10px 10px 11px}
+.sv-periods b{display:block;font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sv-periods small{font-size:.7rem;color:var(--ink-3)}
+.sv-cmp{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.sv-cmp .row{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:10px;font-size:.78rem;color:var(--ink-2)}
+.sv-cmp .row b{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650}
+.sv-cmp .tr{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.sv-cmp .tr i{display:block;height:100%;border-radius:99px;transition:width 1s var(--ease)}
+.sv-small{font-size:.72rem;color:var(--ink-3);margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sv-small button{font-size:.76rem;font-weight:650;color:var(--accent);padding:6px 10px;border-radius:999px;background:var(--accent-soft)}
+.sv-eco{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.sv-eco .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.sv-eco b{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sv-eco small{font-size:.7rem;color:var(--ink-3);line-height:1.3;display:block;margin-top:2px}
+.sv-rec{display:flex;flex-direction:column;gap:10px}
+.sv-rec .r{display:flex;align-items:center;gap:12px}
+.sv-rec .r .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;background:var(--surface-2);flex:none}
+.sv-rec .r div{flex:1;min-width:0}
+.sv-rec .r b{display:block;font-size:.92rem;font-weight:650}
+.sv-rec .r small{font-size:.74rem;color:var(--ink-3)}
+.sv-rec .r .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sv-warn{background:var(--gold-soft);color:var(--ink);border-radius:var(--r-m);padding:12px 14px;font-size:.84rem;line-height:1.45}
 @media (min-width:700px){
   .scrim{align-items:center}
@@ -520,7 +557,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 const S={tab:'kal',calTab:'termine',calMonth:null,calSel:'',agDays:60,agObs:null,
   events:[],bdays:[],bdaysLoaded:false,muell:null,shop:[],
-  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,
+  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,solarPreise:null,
   name:lsGet('frahm-name')||''};
 
 /* ============ Datum ============ */
@@ -757,6 +794,66 @@ function svDays(days){
   return {svg:h+'</svg>',sum,n:list.filter(x=>x.pv).length};
 }
 function svTile(c,k,b,sm,pct){return '<div class="sv-tile" style="--c:'+c+'"><span class="k"><i></i>'+k+'</span><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+(pct!=null?'<div class="sv-bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':'')+'</div>'}
+function svEur(v){return v==null||!isFinite(v)?'–':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function svPrices(){const p=S.solarPreise||{};return {P:+p.price>0?+p.price:0.35,F:+p.feed>=0&&p.feed!=null&&p.feed!==''?+p.feed:0.08}}
+function svSave(d){ // Ersparnis eines Tages in Euro: selbst genutzter Solarstrom spart den Strompreis, eingespeister bringt die Vergütung
+  if(!d||d.pv==null)return null;const {P,F}=svPrices(),pv=d.pv/1000;
+  if(d.feed==null)return pv*P;const fe=Math.min(pv,d.feed/1000);return (pv-fe)*P+fe*F;
+}
+function svDonut(parts,big,sm){
+  const tot=parts.reduce((a,p)=>a+Math.max(0,p.v),0),R=50,C=2*Math.PI*R;let off=0,h='';
+  h+='<svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="15"/>';
+  if(tot>0)parts.forEach(p=>{const len=Math.max(0,p.v)/tot*C;if(len>0.5)h+='<circle cx="65" cy="65" r="'+R+'" fill="none" stroke="'+p.c+'" stroke-width="15" stroke-dasharray="'+Math.max(0,len-2)+' '+C+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 65 65)" stroke-linecap="butt"/>';off+=len});
+  return h+'<text class="big" x="65" y="70" text-anchor="middle">'+big+'</text><text class="sm" x="65" y="88" text-anchor="middle">'+sm+'</text></svg>';
+}
+function svMoney(s){
+  const {P,F}=svPrices(),days=Object.assign({},(S.solarTage&&S.solarTage.days)||{}),tk=key(today());
+  days[tk]={pv:s.today,feed:s.feedToday,buy:s.buyToday,load:s.loadToday};
+  const ks=Object.keys(days).sort(),sum=pre=>ks.filter(k=>k.startsWith(pre)).reduce((a,k)=>a+(svSave(days[k])||0),0);
+  const td=svSave(days[tk]),mo=sum(tk.slice(0,7)),yr=sum(tk.slice(0,4));
+  const known=ks.filter(k=>days[k]&&days[k].pv!=null),avg=known.length?known.reduce((a,k)=>a+(svSave(days[k])||0),0)/known.length:0;
+  let h='<div class="card sv-money"><h3>💶 Dein Geld<span>Ersparnis durch die Anlage</span></h3>';
+  h+='<div class="hd"><div class="eur">'+svEur(td)+'<small>heute gespart'+(s.feedToday==null?' (geschätzt)':'')+'</small></div></div>';
+  h+='<div class="sv-periods"><div><b>'+svEur(mo)+'</b><small>'+MO[today().getMonth()]+'</small></div><div><b>'+svEur(yr)+'</b><small>'+today().getFullYear()+' bisher</small></div><div><b>'+(known.length>=3?svEur(avg*365):'–')+'</b><small>aufs Jahr gerechnet</small></div></div>';
+  if(s.loadToday!=null&&s.buyToday!=null){
+    const without=s.loadToday/1000*P,withS=Math.max(0,s.buyToday/1000*P-(s.feedToday||0)/1000*F),mx=Math.max(without,withS,0.01);
+    h+='<div class="sv-cmp"><div class="row"><span>Ohne Anlage</span><div class="tr"><i style="width:'+(without/mx*100)+'%;background:var(--ink-4)"></i></div><b>'+svEur(without)+'</b></div>'+
+       '<div class="row"><span>Mit Anlage</span><div class="tr"><i style="width:'+Math.max(1.5,withS/mx*100)+'%;background:var(--batt)"></i></div><b>'+svEur(withS)+'</b></div></div>';
+    h+='<div class="sv-small" style="margin-top:8px"><span>Stromkosten heute für '+fmtWh(s.loadToday)+' Verbrauch</span></div>';
+  }
+  h+='<div class="sv-small"><span>Strompreis '+P.toLocaleString('de-DE')+' €/kWh · Einspeisung '+F.toLocaleString('de-DE')+' €/kWh</span><button id="svPrice">Ändern</button></div></div>';
+  return h;
+}
+function openSolarPrices(){
+  const {P,F}=svPrices(),ct=v=>String(Math.round(v*1000)/10).replace('.',',');
+  openSheet('<h2>Strompreise</h2><p class="sub">Damit rechnet die App deine Ersparnis aus. Die Werte stehen auf deiner Stromrechnung bzw. im Einspeisevertrag.</p><form class="form" id="svPForm">'+
+    '<label class="f">Strompreis (Cent pro kWh)<input id="svP" inputmode="decimal" value="'+ct(P)+'"></label>'+
+    '<label class="f">Einspeisevergütung (Cent pro kWh)<input id="svF" inputmode="decimal" value="'+ct(F)+'"></label>'+
+    '<div class="btns"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>','Strompreise');
+  $('#svPForm').onsubmit=async ev=>{ev.preventDefault();if(!S.db)return;
+    const n=id=>parseFloat($('#'+id).value.replace(',','.'));const p=n('svP'),f=n('svF');
+    if(!(p>0&&p<200)||!(f>=0&&f<200)){toast('Bitte Cent-Beträge eingeben, z. B. 35');return}
+    try{await S.db.collection('config').doc('solarPreise').set({price:p/100,feed:f/100,at:Date.now(),by:S.name||''});closeSheet();toast('Preise gespeichert')}catch(e){handleWriteError(e)}};
+}
+function svEco(s){
+  const kwh=(s.today||0)/1000,co2=kwh*0.38,tot=s.total!=null?s.total/1000*0.38:null;
+  return '<div class="card"><h3>🌍 Umwelt<span>heute</span></h3><div class="sv-eco">'+
+    '<div><span class="e">🌱</span><b>'+(co2<10?co2.toFixed(1).replace('.',','):Math.round(co2))+' kg</b><small>CO₂ vermieden</small></div>'+
+    '<div><span class="e">🚗</span><b>'+Math.round(co2/0.15)+' km</b><small>Autofahrt ausgeglichen</small></div>'+
+    '<div><span class="e">📱</span><b>'+Math.round(kwh/0.012).toLocaleString('de-DE')+'×</b><small>Handy aufladen</small></div></div>'+
+    (tot!=null?'<div class="sv-small" style="justify-content:center;margin-top:14px"><span>Seit Inbetriebnahme: <b style="color:var(--ink)">'+(tot/1000).toFixed(1).replace('.',',')+' t CO₂</b> eingespart, so viel wie '+Math.round(tot/12.5).toLocaleString('de-DE')+' Bäume in einem Jahr binden</span></div>':'')+'</div>';
+}
+function svRecords(s,pts){
+  const days=(S.solarTage&&S.solarTage.days)||{},R=[];
+  let best=null;for(const k in days){const v=days[k];if(v&&v.pv!=null&&(!best||v.pv>best.v))best={k,v:v.pv}}
+  if(s.today!=null&&(!best||s.today>best.v))best={k:key(today()),v:s.today};
+  const pk=pts.reduce((a,p)=>p.pv!=null&&(!a||p.pv>a.pv)?p:a,null);
+  if(pk&&pk.pv>0)R.push(['⚡','Höchste Leistung heute','um '+String(Math.floor(pk.t/60)).padStart(2,'0')+':'+String(pk.t%60).padStart(2,'0')+' Uhr',fmtW(pk.pv)]);
+  if(best&&best.v>0){const d=parse(best.k);R.push(['🏆','Bester Tag',best.k===key(today())?'heute':WD[d.getDay()]+', '+d.getDate()+'. '+MO[d.getMonth()],fmtWh(best.v)])}
+  if(s.total!=null)R.push(['☀️','Gesamt erzeugt','seit Inbetriebnahme',(s.total/1e6).toFixed(2).replace('.',',')+' MWh']);
+  if(!R.length)return '';
+  return '<div class="card"><h3>Rekorde</h3><div class="sv-rec">'+R.map(r=>'<div class="r"><span class="ic">'+r[0]+'</span><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div><span class="v">'+r[3]+'</span></div>').join('')+'</div></div>';
+}
 function renderSolar(){
   const el=$('#v-solar');if(!el||S.tab!=='solar')return;
   const s=S.solar;
@@ -768,24 +865,33 @@ function renderSolar(){
   const fresh=min<=15&&s.ok!==false;
   let h='<div class="sv">';
   if(s.ok===false)h+='<div class="sv-warn">Gerade kommen keine neuen Werte an'+(s.msg?' ('+esc(s.msg)+')':'')+'. Angezeigt wird der letzte Stand von '+hm+' Uhr.</div>';
-  h+='<div class="card sv-hero">'+svRing(s,peak)+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+(min<1?'gerade eben':min<60?'vor '+min+' Min.':'Stand '+hm+' Uhr')+'</span></div>'+
+  const hr=new Date().getHours(),night=(s.pv||0)<20&&(hr<8||hr>=17);
+  const moon='<svg class="sv-moon" viewBox="0 0 80 80"><defs><radialGradient id="svM" cx="35%" cy="35%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9CFEA"/></radialGradient></defs><circle cx="40" cy="40" r="26" fill="url(#svM)"/><circle cx="52" cy="32" r="22" fill="var(--surface)"/><circle cx="14" cy="16" r="1.6" fill="var(--ink-3)"/><circle cx="66" cy="62" r="1.3" fill="var(--ink-3)"/><circle cx="70" cy="14" r="1" fill="var(--ink-3)"/></svg>';
+  h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. Morgen früh geht es weiter.</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+(min<1?'gerade eben':min<60?'vor '+min+' Min.':'Stand '+hm+' Uhr')+'</span></div>'+
     '<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div></div>';
   if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+'</div>';
   h+='<div class="card"><h3>Heute<span>'+fmtWh(s.today)+'</span></h3>'+svDayChart(pts)+'<div class="sv-legend"><span><i style="background:var(--sun)"></i>Erzeugung</span>'+(pts.some(p=>p.load!=null)?'<span><i style="background:var(--home)"></i>Verbrauch</span>':'')+'<span style="margin-left:auto">kW</span></div></div>';
+  // Wohin ging der Solarstrom, woher kam der Hausstrom?
+  const D2=[];
+  if(s.today>0&&s.feedToday!=null){const own=Math.max(0,s.today-s.feedToday),pc=Math.round(own/s.today*100);
+    D2.push('<div class="card sv-donut">'+svDonut([{v:own,c:'var(--sun)'},{v:Math.min(s.today,s.feedToday),c:'var(--grid)'}],pc+' %','GENUTZT')+'<b>Solarstrom heute</b><div class="lg"><span><i style="background:var(--sun)"></i>'+fmtWh(own)+' selbst</span><span><i style="background:var(--grid)"></i>'+fmtWh(s.feedToday)+' ins Netz</span></div></div>')}
+  if(s.loadToday>0&&s.buyToday!=null){const sol=Math.max(0,s.loadToday-s.buyToday),pc=Math.round(sol/s.loadToday*100);
+    D2.push('<div class="card sv-donut">'+svDonut([{v:sol,c:'var(--batt)'},{v:Math.min(s.loadToday,s.buyToday),c:'var(--ink-4)'}],pc+' %','AUTARK')+'<b>Hausstrom heute</b><div class="lg"><span><i style="background:var(--batt)"></i>'+fmtWh(sol)+' eigen</span><span><i style="background:var(--ink-4)"></i>'+fmtWh(s.buyToday)+' gekauft</span></div></div>')}
+  if(D2.length===2)h+='<div class="sv-donuts">'+D2.join('')+'</div>';else if(D2.length)h+=D2[0];
   const T=[];
-  if(s.today!=null&&s.feedToday!=null&&s.today>0){const own=Math.max(0,Math.min(100,(1-s.feedToday/s.today)*100));T.push(svTile('var(--sun)','Eigenverbrauch',Math.round(own)+' %','vom Solarstrom selbst genutzt',own))}
-  if(s.loadToday!=null&&s.buyToday!=null&&s.loadToday>0){const aut=Math.max(0,Math.min(100,(1-s.buyToday/s.loadToday)*100));T.push(svTile('var(--batt)','Autarkie',Math.round(aut)+' %','vom Verbrauch selbst erzeugt',aut))}
   if(s.loadToday!=null)T.push(svTile('var(--home)','Verbraucht',fmtWh(s.loadToday),'heute im Haus'));
   if(s.feedToday!=null)T.push(svTile('var(--sun-2)','Eingespeist',fmtWh(s.feedToday),'heute ins Netz'));
   if(s.buyToday!=null)T.push(svTile('var(--grid)','Bezogen',fmtWh(s.buyToday),'heute aus dem Netz'));
-  if(s.total!=null)T.push(svTile('var(--ink-3)','Gesamt',(s.total/1e6).toFixed(2).replace('.',',')+' MWh','seit Inbetriebnahme'));
+  if(s.load!=null)T.push(svTile('var(--home)','Verbrauch jetzt',fmtW(s.load),'gerade im Haus'));
   if(T.length)h+='<div class="sv-tiles">'+T.join('')+'</div>';
   if(s.soc!=null){const c=s.soc>=50?'var(--batt)':s.soc>=20?'#F5A524':'#E5484D',f=svFlows(s);
     h+='<div class="card"><h3>Akku<span>'+(f.batt>0?'lädt mit '+fmtW(f.batt):f.batt<0?'entlädt mit '+fmtW(-f.batt):'ruht')+'</span></h3><div class="sv-batt" style="--c:'+c+'"><div class="cell"><i style="width:'+Math.max(2,Math.min(100,s.soc))+'%"></i></div><b>'+Math.round(s.soc)+' %</b></div></div>'}
-  const D=svDays(S.solarTage&&S.solarTage.days);
+  const D=svDays(Object.assign({},S.solarTage&&S.solarTage.days,s.today!=null?{[key(today())]:{pv:s.today}}:{}));
   h+='<div class="card"><h3>Letzte 14 Tage<span>'+(D.n?fmtWh(D.sum)+' gesamt':'')+'</span></h3>'+D.svg+(D.n<2?'<p class="sv-note" style="margin-top:8px">Die Balken füllen sich ab heute jeden Tag.</p>':'')+'</div>';
+  h+=svMoney(s)+svEco(s)+svRecords(s,pts);
   h+='<p class="sv-note">'+(s.name?esc(s.name)+' · ':'')+'Stand '+hm+' Uhr · aktualisiert sich alle 5 Minuten von selbst<br>Daten von iSolarCloud</p></div>';
   el.innerHTML=h;
+  const pb=$('#svPrice');if(pb)pb.onclick=openSolarPrices;
 }
 setInterval(()=>{if(S.tab==='solar'&&!document.hidden)renderSolar()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='solar')renderSolar()});
@@ -1227,7 +1333,7 @@ function renderSettings(){
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
      '</div><p class="foot">Zeigt im Kalender, was die Anlage gerade erzeugt. Wird alle 5 Minuten aktualisiert.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 13 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 14 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
@@ -1345,6 +1451,7 @@ function connect(){
   unsubs.push(base.collection('config').doc('muell').onSnapshot(snap=>{S.muell=snap.exists?snap.data():null;renderCal()},fail));
   unsubs.push(base.collection('config').doc('solar').onSnapshot(snap=>{S.solar=snap.exists?snap.data():null;if(S.calTab==='termine')renderCal();renderSettings();renderSolar();if(S.tab==='solar')renderHead()},fail));
   unsubs.push(base.collection('config').doc('solarTag').onSnapshot(snap=>{S.solarTag=snap.exists?snap.data():null;renderSolar()},fail));
+  unsubs.push(base.collection('config').doc('solarPreise').onSnapshot(snap=>{S.solarPreise=snap.exists?snap.data():null;renderSolar()},fail));
   unsubs.push(base.collection('config').doc('solarTage').onSnapshot(snap=>{S.solarTage=snap.exists?snap.data():null;renderSolar()},fail));
   unsubs.push(base.collection('config').doc('solarZugang').onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.solarZ=d?{at:d.at||0}:null;if(S.calTab==='termine')renderCal();renderSettings();renderSolar()},fail));
   unsubs.push(base.collection('config').doc('push').onSnapshot(snap=>{
