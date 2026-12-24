@@ -176,7 +176,7 @@ async function realtime() {
     try { const r = await plantPoints(); mode = 'plant'; return r; }
     catch (e) { if (mode === 'plant') throw e; console.log('Anlagenwerte nicht verfügbar:', e.message, '- nehme Gerätewerte'); }
   }
-  const r = await devicePoints(); mode = 'device'; await debugPoints().catch(e => console.log('Debug:', e.message)); return r;
+  const r = await devicePoints(); mode = 'device'; return r;
 }
 
 // Verlauf für die Diagramme: heute alle 5 Minuten ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
@@ -187,7 +187,7 @@ async function history(d) {
   const tag = await get('config/solarTag');
   let pts = tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : [];
   pts = pts.filter(x => x && x.t < t - 2);
-  pts.push({ t, pv: d.pv, load: d.load, soc: d.soc, grid: d.grid });
+  pts.push({ t, pv: d.pv, load: d.load, soc: d.soc, grid: d.grid, lt: d.loadToday, bt: d.buyToday, ft: d.feedToday });
   await put('config/solarTag', { date: day, pts: pts.slice(-300) });
   const tage = (await get('config/solarTage')) || {};
   const days = tage.days && typeof tage.days === 'object' ? tage.days : {};
@@ -232,6 +232,21 @@ async function tick() {
       await login(); p = await realtime();
     }
     const data = Object.assign({ ok: true, at: Date.now(), msg: '', name: psName }, p);
+    // Ohne Zähler-Livewerte: Hausverbrauch und Netz aus der Zunahme der Tageszähler der letzten 10–30 Minuten schätzen
+    if (data.load == null && data.loadToday != null) {
+      try {
+        const now = new Date(), t = now.getHours() * 60 + now.getMinutes(), day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const tag = await get('config/solarTag');
+        const ref = (tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : []).filter(x => x && x.lt != null && x.t <= t - 10 && x.t >= t - 30).sort((a, b) => a.t - b.t)[0];
+        if (ref) {
+          const dt = (t - ref.t) / 60, rate = (a, b) => a != null && b != null ? Math.max(0, a - b) / dt : null;
+          data.load = Math.round(rate(data.loadToday, ref.lt));
+          const buy = rate(data.buyToday, ref.bt), feed = rate(data.feedToday, ref.ft);
+          if (data.grid == null && (buy != null || feed != null)) { data.grid = Math.round((buy || 0) - (feed || 0)); data.gridSign = 1; }
+          data.est = true;
+        }
+      } catch (e) { console.log('Schätzung:', e.message); }
+    }
     await put('config/solar', data);
     await history(data).catch(e => console.log('Verlauf:', e.message));
     console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
