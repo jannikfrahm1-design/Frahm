@@ -138,12 +138,27 @@ async function devicePoints() {
     load: v.load ?? null, loadToday: v.loadToday ?? null, feedToday: v.feedToday ?? null, buyToday: v.buyToday ?? null,
     batt: v.battChargeW !== undefined || v.battDisW !== undefined ? (v.battChargeW || 0) - (v.battDisW || 0) : null, raw };
 }
+// Einmal pro Lauf: alle Messpunkte des Geräts abfragen und in config/solarDebug ablegen (nur Zahlen, keine Zugangsdaten).
+let debugDone = false;
+async function debugPoints() {
+  if (debugDone || !dev) return; debugDone = true;
+  const all = {};
+  for (let a = 13000; a < 13300; a += 50) {
+    const ids = Array.from({ length: 50 }, (_, i) => String(a + i));
+    try {
+      const d = await call('/openapi/getDeviceRealTimeData', { device_type: +dev.device_type, ps_key_list: [dev.ps_key], point_id_list: ids });
+      const row = ((d.device_point_list || [])[0] || {}).device_point || {};
+      for (const k in row) if (/^p\d+$/.test(k) && num(row[k]) !== undefined) all[k] = num(row[k]);
+    } catch (e) { all['err' + a] = e.message.slice(0, 80); }
+  }
+  await put('config/solarDebug', { at: Date.now(), type: +dev.device_type, points: all });
+}
 async function realtime() {
   if (mode !== 'device') {
     try { const r = await plantPoints(); mode = 'plant'; return r; }
     catch (e) { if (mode === 'plant') throw e; console.log('Anlagenwerte nicht verfügbar:', e.message, '- nehme Gerätewerte'); }
   }
-  const r = await devicePoints(); mode = 'device'; return r;
+  const r = await devicePoints(); mode = 'device'; await debugPoints().catch(e => console.log('Debug:', e.message)); return r;
 }
 
 // Verlauf für die Diagramme: heute alle 5 Minuten ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
