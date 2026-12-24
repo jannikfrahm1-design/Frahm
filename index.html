@@ -752,8 +752,8 @@ function svRing(s,peak){
 function svFlowSvg(s){
   const f=svFlows(s),hasB=s.soc!=null,on=w=>w!=null&&w>=20;
   const N={sun:[170,72],home:[300,180],grid:[40,180],batt:[170,262]};
-  const node=(k,c,icon,val,lbl)=>{const [x,y]=N[k];return '<g><circle class="nd" cx="'+x+'" cy="'+y+'" r="27" stroke="'+c+'"/><g transform="translate('+(x-11)+' '+(y-11)+')" fill="none" stroke="'+c+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+icon+'</g>'+
-    '<text class="nv" x="'+x+'" y="'+(k==='sun'?y-36:y+44)+'" text-anchor="middle">'+val+'</text><text class="nl" x="'+x+'" y="'+(k==='sun'?y-50:y+58)+'" text-anchor="middle">'+lbl+'</text></g>'};
+  const node=(k,c,icon,val,lbl)=>{const [x,y]=N[k],an=k==='home'?'end':k==='grid'?'start':'middle',tx=k==='home'?x+30:k==='grid'?x-30:x;return '<g><circle class="nd" cx="'+x+'" cy="'+y+'" r="27" stroke="'+c+'"/><g transform="translate('+(x-11)+' '+(y-11)+')" fill="none" stroke="'+c+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+icon+'</g>'+
+    '<text class="nv" x="'+tx+'" y="'+(k==='sun'?y-36:y+44)+'" text-anchor="'+an+'">'+val+'</text><text class="nl" x="'+tx+'" y="'+(k==='sun'?y-50:y+58)+'" text-anchor="'+an+'">'+lbl+'</text></g>'};
   const path=(a,b,bend)=>{const [x1,y1]=N[a],[x2,y2]=N[b],mx=(x1+x2)/2+(bend||0),my=(y1+y2)/2-(bend?0:0);return 'M'+x1+' '+y1+' Q'+mx+' '+((y1+y2)/2+(bend?20:0))+' '+x2+' '+y2};
   const line=(a,b,w,c,rev,bend)=>{const d=path(a,b,bend);return '<path class="ln" d="'+d+'"/>'+(on(w)?'<path class="on'+(rev?' rev':'')+'" d="'+d+'" stroke="'+c+'" style="animation-duration:'+Math.max(.35,1.4-Math.min(1,w/5000))+'s"/>':'')};
   const ic={sun:'<circle cx="11" cy="11" r="4"/><path d="M11 1.5v2.5M11 18v2.5M1.5 11H4M18 11h2.5M4.3 4.3l1.8 1.8M15.9 15.9l1.8 1.8M4.3 17.7l1.8-1.8M15.9 6.1l1.8-1.8"/>',
@@ -767,7 +767,7 @@ function svFlowSvg(s){
   if(hasB)h+=f.batt>0?line('sun','batt',f.batt,'var(--batt)',false):line('batt','home',-f.batt,'var(--batt)',false);
   h+=node('sun','var(--sun)',ic.sun,fmtW(f.pv),'SOLAR');
   h+=node('home','var(--home)',ic.home,f.load==null?'–':(s.est?'≈ ':'')+fmtW(f.load),s.est?'HAUS (Ø 15 MIN)':'HAUS');
-  h+=node('grid','var(--grid)',ic.grid,f.imp>=20?fmtW(f.imp):f.exp>=20?fmtW(f.exp):'0 W',f.imp>=20?'BEZUG':f.exp>=20?'EINSPEISUNG':'NETZ');
+  h+=node('grid','var(--grid)',ic.grid,s.grid==null&&f.load==null?'–':f.imp>=20?fmtW(f.imp):f.exp>=20?fmtW(f.exp):'0 W',f.imp>=20?'BEZUG':f.exp>=20?'EINSPEISUNG':'NETZ');
   if(hasB)h+=node('batt','var(--batt)',ic.batt,Math.round(s.soc)+' %',f.batt>0?'LÄDT '+fmtW(f.batt):f.batt<0?'ENTLÄDT '+fmtW(-f.batt):'AKKU');
   return h+'</svg>';
 }
@@ -932,7 +932,7 @@ function renderSolar(){
   const moon='<svg class="sv-moon" viewBox="0 0 80 80"><defs><radialGradient id="svM" cx="35%" cy="35%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9CFEA"/></radialGradient></defs><circle cx="40" cy="40" r="26" fill="url(#svM)"/><circle cx="52" cy="32" r="22" fill="var(--surface)"/><circle cx="14" cy="16" r="1.6" fill="var(--ink-3)"/><circle cx="66" cy="62" r="1.3" fill="var(--ink-3)"/><circle cx="70" cy="14" r="1" fill="var(--ink-3)"/></svg>';
   h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. Morgen früh geht es weiter.</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'">'+svAge(s.at)+'</span></span></div>'+
     (()=>{const dd=(S.solarTage&&S.solarTage.days)||{},tk=key(today());let best=0;for(const k in dd)if(k!==tk&&dd[k]&&dd[k].pv>best)best=dd[k].pv;if(!best||s.today==null)return '';const pc=Math.round(s.today/best*100);return '<div class="sv-goal"><div class="sv-bar" style="--c:var(--sun)"><i style="width:'+Math.min(100,pc)+'%"></i></div><small>'+(pc>=100?'🏆 Neuer Rekordtag!':pc+' % vom besten Tag ('+fmtWh(best)+')')+'</small></div>'})()+'<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div></div>';
-  if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+'</div>';
+  if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+(s.load==null?'<p class="sv-note" style="margin:6px 0 0">Für Haus und Netz liefert Sungrow gerade keine Live-Werte. Sie erscheinen, sobald sich die Tageszähler bewegen.</p>':'')+'</div>';
   { const rg=S.svRange||'day',w=svWin(pts,rg),st=svStats(w);
     h+='<div class="card"><h3>Verlauf<span>'+(rg==='day'?'heute':'letzte '+SV_RANGES.find(x=>x[0]===rg)[1])+'</span></h3>'+
       '<div class="sv-rng" role="group" aria-label="Zeitraum">'+SV_RANGES.map(x=>'<button data-rg="'+x[0]+'" aria-pressed="'+(String(x[0])===String(rg))+'">'+x[1]+'</button>').join('')+'</div>'+
@@ -1401,7 +1401,7 @@ function renderSettings(){
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
      '</div><p class="foot">Eigener Bereich „Solar“ unten im Menü. Neue Werte etwa alle 5 Minuten.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 16 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 17 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;

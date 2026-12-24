@@ -247,10 +247,11 @@ async function tick() {
         const ref = (tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : []).filter(x => x && x.lt != null && x.t <= t - 10 && x.t >= t - 30).sort((a, b) => a.t - b.t)[0];
         if (ref) {
           const dt = (t - ref.t) / 60, rate = (a, b) => a != null && b != null ? Math.max(0, a - b) / dt : null;
-          data.load = Math.round(rate(data.loadToday, ref.lt));
+          // Zähler zählen in 100-Wh-Schritten. Ohne Zunahme gibt es keine verlässliche Aussage, dann lieber nichts anzeigen als „0 W“.
+          const ld = rate(data.loadToday, ref.lt);
+          if (ld > 0) { data.load = Math.round(ld); data.est = true; }
           const buy = rate(data.buyToday, ref.bt), feed = rate(data.feedToday, ref.ft);
-          if (data.grid == null && (buy != null || feed != null)) { data.grid = Math.round((buy || 0) - (feed || 0)); data.gridSign = 1; }
-          data.est = true;
+          if (data.grid == null && (buy > 0 || feed > 0)) { data.grid = Math.round((buy || 0) - (feed || 0)); data.gridSign = 1; data.est = true; }
         }
       } catch (e) { console.log('Schätzung:', e.message); }
     }
