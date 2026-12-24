@@ -72,7 +72,8 @@ async function call(path, body, auth = true) {
   });
   const text = await r.text();
   let j; try { j = JSON.parse(text); } catch { throw new ApiError('HTTP ' + r.status, text.slice(0, 120)); }
-  if (String(j.result_code) !== '1') throw new ApiError(j.result_code, j.result_msg);
+  if (j.result_code === undefined) throw new ApiError(path.split('/').pop(), `unerwartete Antwort ${r.status}: ${text.replace(/"token"\s*:\s*"[^"]*"/g, '"token":"…"').slice(0, 160)}`);
+  if (String(j.result_code) !== '1') throw new ApiError(j.result_code, `${j.result_msg} [${path.split('/').pop()}]`);
   return j.result_data || {};
 }
 async function login() {
