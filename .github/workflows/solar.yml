@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/solar/**', '.github/workflows/solar.yml']
 permissions:
   contents: read
   actions: write

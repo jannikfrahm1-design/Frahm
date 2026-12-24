@@ -21,6 +21,7 @@ function val(v) {
   if ('integerValue' in v) return Number(v.integerValue);
   if ('doubleValue' in v) return v.doubleValue;
   if ('booleanValue' in v) return v.booleanValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(val);
   if ('mapValue' in v) { const o = {}; for (const k in v.mapValue.fields || {}) o[k] = val(v.mapValue.fields[k]); return o; }
   return null;
 }
@@ -28,6 +29,7 @@ function enc(v) {
   if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return { nullValue: null };
   if (typeof v === 'boolean') return { booleanValue: v };
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
   if (typeof v === 'object') { const f = {}; for (const k in v) f[k] = enc(v[k]); return { mapValue: { fields: f } }; }
   return { stringValue: String(v) };
 }
@@ -102,6 +104,23 @@ async function realtime() {
   return p;
 }
 
+// Verlauf für die Diagramme: heute alle 5 Minuten ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
+const pad = n => String(n).padStart(2, '0');
+async function history(d) {
+  const now = new Date(), day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const t = now.getHours() * 60 + now.getMinutes();
+  const tag = await get('config/solarTag');
+  let pts = tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : [];
+  pts = pts.filter(x => x && x.t < t - 2);
+  pts.push({ t, pv: d.pv, load: d.load, soc: d.soc, grid: d.grid });
+  await put('config/solarTag', { date: day, pts: pts.slice(-300) });
+  const tage = (await get('config/solarTage')) || {};
+  const days = tage.days && typeof tage.days === 'object' ? tage.days : {};
+  days[day] = { pv: d.today, feed: d.feedToday, buy: d.buyToday, load: d.loadToday };
+  const keep = Object.keys(days).sort().slice(-60);
+  await put('config/solarTage', { days: Object.fromEntries(keep.map(k => [k, days[k]])) });
+}
+
 async function tick() {
   const z = await get('config/solarZugang');
   if (!z || !z.ct) { if (acc) console.log('Solaranlage wurde in der App getrennt.'); acc = null; return; }
@@ -134,6 +153,7 @@ async function tick() {
       raw: Object.fromEntries(Object.entries(p).map(([id, v]) => ['p' + id, v]))
     };
     await put('config/solar', data);
+    await history(data).catch(e => console.log('Verlauf:', e.message));
     console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
   } catch (e) {
     token = '';
