@@ -151,7 +151,25 @@ async function debugPoints() {
       for (const k in row) if (/^p\d+$/.test(k) && num(row[k]) !== undefined) all[k] = num(row[k]);
     } catch (e) { all['err' + a] = e.message.slice(0, 80); }
   }
-  await put('config/solarDebug', { at: Date.now(), type: +dev.device_type, points: all });
+  // Weitere Geräte (z. B. Stromzähler Typ 7, Akku Typ 43) ebenfalls auflisten
+  const devs = {};
+  try {
+    const d = await call('/openapi/getDeviceList', { ps_id: psId, curPage: 1, size: 50 });
+    for (const x of d.pageList || []) {
+      const t = +x.device_type; devs['t' + t] = (x.device_name || x.type_name || '') + '';
+      if (t === +dev.device_type) continue;
+      const base = t === 7 ? 8000 : t === 43 ? 58600 : 0; if (!base) continue;
+      for (let a = base; a < base + 200; a += 50) {
+        const ids = Array.from({ length: 50 }, (_, i) => String(a + i));
+        try {
+          const r = await call('/openapi/getDeviceRealTimeData', { device_type: t, ps_key_list: [x.ps_key], point_id_list: ids });
+          const row = ((r.device_point_list || [])[0] || {}).device_point || {};
+          for (const k in row) if (/^p\d+$/.test(k) && num(row[k]) !== undefined) all['t' + t + '_' + k] = num(row[k]);
+        } catch (e) { all['err' + t + '_' + a] = e.message.slice(0, 80); }
+      }
+    }
+  } catch (e) { devs.err = e.message.slice(0, 80); }
+  await put('config/solarDebug', { at: Date.now(), type: +dev.device_type, devices: devs, points: all });
 }
 async function realtime() {
   if (mode !== 'device') {
