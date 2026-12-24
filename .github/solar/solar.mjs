@@ -94,15 +94,56 @@ async function findPlant() {
 // Messpunkte der ganzen Anlage (Quelle: Community-Integrationen wie pysolarcloud; Einheiten W, Wh, %).
 const POINTS = { 83033: 'Leistung', 83067: 'PV-Leistung', 83022: 'Ertrag heute', 83024: 'Ertrag gesamt', 83252: 'Akku', 83129: 'Akku (alt)',
   83549: 'Netz', 83106: 'Verbrauch', 83118: 'Verbrauch heute', 83119: 'Einspeisung heute', 83102: 'Bezug heute', 83324: 'Akku laden', 83325: 'Akku entladen' };
-async function realtime() {
+// Werte eines Geräts (Wechselrichter). Punkt-Nummern laut Community-Projekten (GoSungrow, octo42/isolarcloud).
+const HYBRID = { 13003: 'pv', 13112: 'today', 13134: 'total', 13119: 'load', 13141: 'soc', 13121: 'exportW', 13149: 'buyW',
+  13126: 'battChargeW', 13150: 'battDisW', 13199: 'loadToday', 13122: 'feedToday', 13147: 'buyToday', 13011: 'acW' };
+const STRING = { 24: 'pv', 1: 'today', 2: 'total' };
+let mode = '', dev = null;
+const num = v => v !== undefined && v !== null && v !== '' && !isNaN(+v) ? +v : undefined;
+async function plantPoints(bearer) {
   const body = { ps_id_list: [psId], point_id_list: Object.keys(POINTS) };
-  let d;
-  try { d = await call('/openapi/getPowerStationRealTimeData', body); }
-  catch (e) { if (e.code === 'E00003' || e.code === '009') throw e; d = await call('/openapi/platform/getPowerStationRealTimeData', body); }
-  const row = (d.device_point_list || [])[0] || {};
-  const p = {};
-  for (const id in POINTS) { const v = row['p' + id]; if (v !== undefined && v !== null && v !== '' && !isNaN(+v)) p[id] = +v; }
-  return p;
+  const r = await fetch(acc.gw + '/openapi/platform/getPowerStationRealTimeData', {
+    method: 'POST', headers: { 'content-type': 'application/json;charset=UTF-8', 'x-access-key': acc.secret, sys_code: '901', authorization: 'Bearer ' + token },
+    body: JSON.stringify(Object.assign({ appkey: acc.appkey, lang: '_de_DE', token }, body))
+  });
+  const j = await r.json().catch(() => ({}));
+  if (String(j.result_code) !== '1') throw new ApiError('plant ' + r.status, j.result_msg || j.error || 'Fehler');
+  const row = ((j.result_data || {}).device_point_list || [])[0] || {}, p = {};
+  for (const id in POINTS) { const v = num(row['p' + id]); if (v !== undefined) p[id] = v; }
+  if (!Object.keys(p).length) throw new ApiError('plant leer', 'keine Werte');
+  const soc = p[83252] ?? p[83129];
+  return { pv: p[83067] ?? p[83033] ?? null, today: p[83022] ?? null, total: p[83024] ?? null,
+    soc: soc === undefined ? null : (soc <= 1 ? Math.round(soc * 1000) / 10 : soc), grid: p[83549] ?? null, gridSign: 0, load: p[83106] ?? null,
+    loadToday: p[83118] ?? null, feedToday: p[83119] ?? null, buyToday: p[83102] ?? null,
+    raw: Object.fromEntries(Object.entries(p).map(([id, v]) => ['p' + id, v])) };
+}
+async function devicePoints() {
+  if (!dev) {
+    const d = await call('/openapi/getDeviceList', { ps_id: psId, curPage: 1, size: 50 });
+    const list = d.pageList || [];
+    console.log('Geräte:', list.map(x => `${x.device_type}:${x.device_name || x.type_name || ''}`).join(', '));
+    dev = list.find(x => +x.device_type === 14) || list.find(x => +x.device_type === 1);
+    if (!dev) throw new ApiError('kein Gerät', 'Kein Wechselrichter gefunden (' + list.map(x => x.device_type).join(',') + ')');
+  }
+  const map = +dev.device_type === 14 ? HYBRID : STRING;
+  const d = await call('/openapi/getDeviceRealTimeData', { device_type: +dev.device_type, ps_key_list: [dev.ps_key], point_id_list: Object.keys(map) });
+  const row = ((d.device_point_list || [])[0] || {}).device_point || (d.device_point_list || [])[0] || {};
+  const v = {}, raw = {};
+  for (const id in map) { const x = num(row['p' + id]); if (x !== undefined) { v[map[id]] = x; raw['p' + id] = x; } }
+  if (!Object.keys(v).length) throw new ApiError('Gerät leer', 'keine Werte: ' + Object.keys(row).slice(0, 12).join(','));
+  const soc = v.soc;
+  return { pv: v.pv ?? null, today: v.today ?? null, total: v.total ?? null,
+    soc: soc === undefined ? null : (soc <= 1 ? Math.round(soc * 1000) / 10 : soc),
+    grid: v.buyW !== undefined || v.exportW !== undefined ? (v.buyW || 0) - (v.exportW || 0) : null, gridSign: 1,
+    load: v.load ?? null, loadToday: v.loadToday ?? null, feedToday: v.feedToday ?? null, buyToday: v.buyToday ?? null,
+    batt: v.battChargeW !== undefined || v.battDisW !== undefined ? (v.battChargeW || 0) - (v.battDisW || 0) : null, raw };
+}
+async function realtime() {
+  if (mode !== 'device') {
+    try { const r = await plantPoints(); mode = 'plant'; return r; }
+    catch (e) { if (mode === 'plant') throw e; console.log('Anlagenwerte nicht verfügbar:', e.message, '- nehme Gerätewerte'); }
+  }
+  const r = await devicePoints(); mode = 'device'; return r;
 }
 
 // Verlauf für die Diagramme: heute alle 5 Minuten ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
@@ -127,7 +168,7 @@ async function tick() {
   if (!z || !z.ct) { if (acc) console.log('Solaranlage wurde in der App getrennt.'); acc = null; return; }
   const k = z.ct;
   if (k === accKey && !acc) return; // unlesbare Zugangsdaten, schon gemeldet
-  if (k !== accKey) {
+  if (k !== accKey) { mode = ''; dev = null;
     let c;
     try { c = decrypt(z); }
     catch (e) { await put('config/solar', { ok: false, msg: 'Zugangsdaten konnten nicht gelesen werden. Bitte in der App neu eingeben.', errAt: Date.now() }); accKey = k; acc = null; return; }
@@ -157,15 +198,7 @@ async function tick() {
       if (!/E00003|token/i.test(e.message)) throw e;
       await login(); p = await realtime();
     }
-    const soc = p[83252] ?? p[83129];
-    const data = {
-      ok: true, at: Date.now(), msg: '', name: psName,
-      pv: p[83067] ?? p[83033] ?? null, today: p[83022] ?? null, total: p[83024] ?? null,
-      soc: soc === undefined ? null : (soc <= 1 ? Math.round(soc * 1000) / 10 : soc),
-      grid: p[83549] ?? null, load: p[83106] ?? null,
-      loadToday: p[83118] ?? null, feedToday: p[83119] ?? null, buyToday: p[83102] ?? null,
-      raw: Object.fromEntries(Object.entries(p).map(([id, v]) => ['p' + id, v]))
-    };
+    const data = Object.assign({ ok: true, at: Date.now(), msg: '', name: psName }, p);
     await put('config/solar', data);
     await history(data).catch(e => console.log('Verlauf:', e.message));
     console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
