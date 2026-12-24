@@ -1,0 +1,153 @@
+// Holt alle 5 Minuten die Werte der Solaranlage aus iSolarCloud (Sungrow) und legt sie in Firestore ab (config/solar).
+// Läuft als GitHub Action (.github/workflows/solar.yml).
+// Die iSolarCloud-Zugangsdaten gibt man in der App ein (Einstellungen > Solaranlage). Die App verschlüsselt sie
+// mit dem öffentlichen Push-Schlüssel; nur diese Action kann sie mit dem geheimen Teil aus PUSH_GEHEIM wieder lesen.
+// Es werden nur Werte gelesen, an der Anlage wird nichts verändert. DRY=1 zeigt nur an, was gespeichert würde.
+import crypto from 'node:crypto';
+
+const API_KEY = 'AIzaSyA40ZFUpG5i5G8337ItJ4yxnHyGPW4iKgw';
+const PROJECT = 'frahm-a5202';
+const DRY = !!process.env.DRY;
+const GATEWAYS = { eu: 'https://gateway.isolarcloud.eu', int: 'https://gateway.isolarcloud.com.hk', cn: 'https://gateway.isolarcloud.com', au: 'https://augateway.isolarcloud.com' };
+
+const [CODE, VAPID_PRIVATE] = String(process.env.PUSH_GEHEIM || '').split('|').map(s => s.trim());
+if (!CODE || !VAPID_PRIVATE) { console.log('Secret PUSH_GEHEIM fehlt, nichts zu tun.'); process.exit(0); }
+const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/families/${CODE}`;
+
+/* ---------- Firestore REST ---------- */
+function val(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('mapValue' in v) { const o = {}; for (const k in v.mapValue.fields || {}) o[k] = val(v.mapValue.fields[k]); return o; }
+  return null;
+}
+function enc(v) {
+  if (v === null || v === undefined || (typeof v === 'number' && !isFinite(v))) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'object') { const f = {}; for (const k in v) f[k] = enc(v[k]); return { mapValue: { fields: f } }; }
+  return { stringValue: String(v) };
+}
+async function get(path) {
+  const r = await fetch(`${BASE}/${path}?key=${API_KEY}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`Firestore ${path}: ${r.status}`);
+  const d = await r.json(); const o = {};
+  for (const k in d.fields || {}) o[k] = val(d.fields[k]);
+  return o;
+}
+async function put(path, data) {
+  if (DRY) { console.log('[DRY]', path, JSON.stringify(data)); return; }
+  const fields = {}; for (const k in data) fields[k] = enc(data[k]);
+  const r = await fetch(`${BASE}/${path}?key=${API_KEY}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields }) });
+  if (!r.ok) throw new Error(`Firestore ${path}: ${r.status} ${await r.text()}`);
+}
+
+/* ---------- Zugangsdaten entschlüsseln (ECDH P-256 + AES-GCM, Gegenstück in index.html) ---------- */
+function decrypt(z) {
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.setPrivateKey(Buffer.from(VAPID_PRIVATE, 'base64url'));
+  const shared = ecdh.computeSecret(Buffer.from(z.epk, 'base64url'));
+  const key = crypto.createHash('sha256').update(Buffer.concat([shared, Buffer.from('frahm-solar')])).digest();
+  const ct = Buffer.from(z.ct, 'base64url');
+  const d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(z.iv, 'base64url'));
+  d.setAuthTag(ct.subarray(ct.length - 16));
+  return JSON.parse(Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]).toString('utf8'));
+}
+
+/* ---------- iSolarCloud ---------- */
+class ApiError extends Error { constructor(code, msg) { super(`${msg || 'Fehler'} (${code})`); this.code = code; } }
+let acc = null, accKey = '', token = '', psId = '', psName = '';
+
+async function call(path, body, auth = true) {
+  const r = await fetch(acc.gw + path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json;charset=UTF-8', 'x-access-key': acc.secret, sys_code: '901', lang: '_de_DE' },
+    body: JSON.stringify(Object.assign({ appkey: acc.appkey, lang: '_de_DE' }, auth ? { token } : {}, body))
+  });
+  const text = await r.text();
+  let j; try { j = JSON.parse(text); } catch { throw new ApiError('HTTP ' + r.status, text.slice(0, 120)); }
+  if (String(j.result_code) !== '1') throw new ApiError(j.result_code, j.result_msg);
+  return j.result_data || {};
+}
+async function login() {
+  const d = await call('/openapi/login', { user_account: acc.user, user_password: acc.pass }, false);
+  if (String(d.login_state) !== '1' || !d.token) {
+    const why = { '-1': 'Benutzername oder Passwort falsch', '0': 'Passwort falsch', '2': 'Konto gesperrt', '-2': 'Konto existiert nicht' }[String(d.login_state)];
+    throw new ApiError('login ' + d.login_state, why || d.msg || 'Anmeldung fehlgeschlagen');
+  }
+  token = d.token;
+}
+async function findPlant() {
+  const d = await call('/openapi/getPowerStationList', { curPage: 1, size: 10 });
+  const list = d.pageList || [];
+  if (!list.length) throw new ApiError('keine Anlage', 'In diesem Konto wurde keine Anlage gefunden');
+  psId = String(list[0].ps_id); psName = list[0].ps_name || '';
+}
+
+// Messpunkte der ganzen Anlage (Quelle: Community-Integrationen wie pysolarcloud; Einheiten W, Wh, %).
+const POINTS = { 83033: 'Leistung', 83067: 'PV-Leistung', 83022: 'Ertrag heute', 83024: 'Ertrag gesamt', 83252: 'Akku', 83129: 'Akku (alt)',
+  83549: 'Netz', 83106: 'Verbrauch', 83118: 'Verbrauch heute', 83119: 'Einspeisung heute', 83102: 'Bezug heute', 83324: 'Akku laden', 83325: 'Akku entladen' };
+async function realtime() {
+  const body = { ps_id_list: [psId], point_id_list: Object.keys(POINTS) };
+  let d;
+  try { d = await call('/openapi/getPowerStationRealTimeData', body); }
+  catch (e) { if (e.code === 'E00003' || e.code === '009') throw e; d = await call('/openapi/platform/getPowerStationRealTimeData', body); }
+  const row = (d.device_point_list || [])[0] || {};
+  const p = {};
+  for (const id in POINTS) { const v = row['p' + id]; if (v !== undefined && v !== null && v !== '' && !isNaN(+v)) p[id] = +v; }
+  return p;
+}
+
+async function tick() {
+  const z = await get('config/solarZugang');
+  if (!z || !z.ct) { if (acc) console.log('Solaranlage wurde in der App getrennt.'); acc = null; return; }
+  const k = z.ct;
+  if (k === accKey && !acc) return; // unlesbare Zugangsdaten, schon gemeldet
+  if (k !== accKey) {
+    let c;
+    try { c = decrypt(z); }
+    catch (e) { await put('config/solar', { ok: false, msg: 'Zugangsdaten konnten nicht gelesen werden. Bitte in der App neu eingeben.', errAt: Date.now() }); accKey = k; acc = null; return; }
+    acc = { appkey: c.appkey, secret: c.secret, user: c.user, pass: c.pass, gw: GATEWAYS[c.region] || GATEWAYS.eu };
+    accKey = k; token = ''; psId = '';
+    console.log('Zugangsdaten geladen.');
+  }
+  try {
+    if (!token) await login();
+    if (!psId) await findPlant();
+    let p;
+    try { p = await realtime(); }
+    catch (e) { // Anmeldung abgelaufen: einmal neu anmelden
+      if (!/E00003|token/i.test(e.message)) throw e;
+      await login(); p = await realtime();
+    }
+    const soc = p[83252] ?? p[83129];
+    const data = {
+      ok: true, at: Date.now(), msg: '', name: psName,
+      pv: p[83067] ?? p[83033] ?? null, today: p[83022] ?? null, total: p[83024] ?? null,
+      soc: soc === undefined ? null : (soc <= 1 ? Math.round(soc * 1000) / 10 : soc),
+      grid: p[83549] ?? null, load: p[83106] ?? null,
+      loadToday: p[83118] ?? null, feedToday: p[83119] ?? null, buyToday: p[83102] ?? null,
+      raw: Object.fromEntries(Object.entries(p).map(([id, v]) => ['p' + id, v]))
+    };
+    await put('config/solar', data);
+    console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
+  } catch (e) {
+    token = '';
+    console.log('Solar-Fehler:', e.message);
+    const old = await get('config/solar').catch(() => null);
+    await put('config/solar', Object.assign({}, old || {}, { ok: false, msg: e.message, errAt: Date.now() }));
+  }
+}
+
+// Wie bei den Push-Nachrichten: ein Lauf arbeitet 25 Minuten lang und fragt alle 5 Minuten ab.
+const LOOP_MIN = process.env.NOW || DRY ? 0 : 25;
+const t0 = Date.now();
+for (;;) {
+  try { await tick(); } catch (err) { console.log('Fehler:', err.message); }
+  if (Date.now() - t0 >= LOOP_MIN * 6e4) break;
+  await new Promise(r => setTimeout(r, 300e3 - (Date.now() % 300e3) + 5e3));
+}

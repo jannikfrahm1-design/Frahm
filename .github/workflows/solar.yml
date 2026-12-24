@@ -1,0 +1,44 @@
+name: Solaranlage
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: solar
+  cancel-in-progress: false
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/solar
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Werte aus iSolarCloud holen
+        working-directory: .github/solar
+        env:
+          PUSH_GEHEIM: ${{ secrets.PUSH_GEHEIM }}
+        run: node solar.mjs
+      # GitHub pausiert Zeitpläne nach 60 Tagen ohne Änderungen im Repo; einmal im Monat neu einschalten.
+      - name: Zeitplan wach halten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date +%d)" = "01" ] && [ "$(date +%H)" = "04" ] && [ "$(date +%M)" -lt 30 ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/solar.yml/disable"
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/solar.yml/enable"
+          fi
+      # Jeder erfolgreiche Lauf startet den nächsten; der Zeitplan oben springt nur ein, falls die Kette abreißt.
+      - name: Nächsten Lauf starten
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run solar.yml --repo "${{ github.repository }}" --ref main

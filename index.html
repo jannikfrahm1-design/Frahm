@@ -139,6 +139,18 @@ a{color:inherit}
 
 /* ---------- Überblick ---------- */
 .glance{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.solar{margin:0 0 14px;padding:14px 16px 15px;display:block;width:100%;text-align:left}
+.solar .k{display:flex;align-items:center;gap:6px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.solar .k i{width:7px;height:7px;border-radius:50%;background:#e8a33d}
+.solar .k span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:500}
+.solar .now{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}
+.solar .now b{font-family:var(--serif);font-weight:500;font-size:1.9rem;letter-spacing:-.02em;line-height:1}
+.solar .now small{font-size:.8rem;color:var(--ink-2)}
+.solar .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.solar .st div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.solar .st b{font-size:.95rem;font-weight:600;white-space:nowrap}
+.solar .st small{font-size:.72rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solar .warn{font-size:.78rem;color:var(--ink-2);margin-top:10px}
 .gl{text-align:left;background:var(--surface);border-radius:var(--r-m);padding:12px 12px 13px;box-shadow:var(--shadow-1),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;transition:transform .15s var(--ease)}
 .gl:active{transform:scale(.97)}
 .gl .k{display:flex;align-items:center;gap:6px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
@@ -449,7 +461,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 const S={tab:'kal',calTab:'termine',calMonth:null,calSel:'',agDays:60,agObs:null,
   events:[],bdays:[],bdaysLoaded:false,muell:null,shop:[],
-  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,
+  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,
   name:lsGet('frahm-name')||''};
 
 /* ============ Datum ============ */
@@ -615,6 +627,64 @@ function glanceHtml(){
   return h+'</div>';
 }
 
+/* ============ Solaranlage (Werte kommen alle 5 Minuten von der GitHub Action .github/solar) ============ */
+function fmtW(w){if(w==null)return '–';w=Math.abs(w);return w>=1000?(w/1000).toFixed(1).replace('.',',')+' kW':Math.round(w)+' W'}
+function fmtWh(wh){return wh==null?'–':(wh/1000).toFixed(1).replace('.',',')+' kWh'}
+function solarHtml(){
+  const s=S.solar;if(!S.solarZ||!s||!s.at)return '';
+  const min=Math.round((Date.now()-s.at)/6e4),d=new Date(s.at);
+  const when=min<1?'gerade eben':min<60?'vor '+min+' Min.':'Stand '+(key(d)===key(today())?'':d.getDate()+'.'+(d.getMonth()+1)+'. ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const st=[['Heute erzeugt',fmtWh(s.today)]];
+  if(s.soc!=null)st.push(['Akku',String(Math.round(s.soc))+' %']);
+  if(s.load!=null)st.push(['Verbrauch',fmtW(s.load)]);
+  if(st.length<3&&s.feedToday!=null)st.push(['Eingespeist',fmtWh(s.feedToday)]);
+  if(st.length<3&&s.total!=null)st.push(['Gesamt',(s.total/1e6).toFixed(1).replace('.',',')+' MWh']);
+  return '<div class="card solar" id="solarCard"><span class="k"><i></i>Solaranlage<span>'+when+'</span></span>'+
+    '<div class="now"><b>'+fmtW(s.pv)+'</b><small>'+(s.pv>0?'erzeugt gerade':'gerade keine Erzeugung')+'</small></div>'+
+    '<div class="st">'+st.map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')+'</div>'+
+    (s.ok===false||min>60?'<div class="warn">'+(s.ok===false?'Neue Werte kommen gerade nicht an.':'Die Werte sind schon etwas älter.')+'</div>':'')+'</div>';
+}
+async function solarEncrypt(obj){
+  const pub=await crypto.subtle.importKey('raw',b64u(S.pushCfg.vapidPublic),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:pub},eph.privateKey,256));
+  const info=new TextEncoder().encode('frahm-solar'),mat=new Uint8Array(bits.length+info.length);mat.set(bits);mat.set(info,bits.length);
+  const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',mat),'AES-GCM',false,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));
+  return {epk:b64e(await crypto.subtle.exportKey('raw',eph.publicKey)),iv:b64e(iv),ct:b64e(ct)};
+}
+function solarStatus(){
+  if(!S.solarZ)return 'Nicht verbunden';
+  const s=S.solar;
+  if(!s||(!s.at&&s.ok!==false)||(s.ok!==false&&s.at<(S.solarZ.at||0)))return 'Verbunden, erste Werte kommen in ein paar Minuten';
+  if(s.ok===false)return 'Problem: '+esc(s.msg||'unbekannt');
+  return 'Verbunden'+(s.name?' · '+esc(s.name):'');
+}
+function openSolarSheet(){
+  if(!S.pushCfg||!S.pushCfg.vapidPublic){toast('Bitte zuerst die Push-Nachrichten einrichten');return}
+  openSheet('<h2>Solaranlage verbinden</h2><p class="sub">Die Angaben stehen im Sungrow Developer Portal bei deiner App (Appkey, Secret Key) und sind deine normalen iSolarCloud-Anmeldedaten. Sie werden verschlüsselt gespeichert; lesen kann sie nur der Abholer bei GitHub.</p>'+
+    '<form class="form" id="solForm" autocomplete="off">'+
+    '<label class="f">Appkey<input id="solAk" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
+    '<label class="f">Secret Key<input id="solSk" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
+    '<label class="f">iSolarCloud-Benutzer (E-Mail)<input id="solU" type="email" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>'+
+    '<label class="f">iSolarCloud-Passwort<input id="solP" type="password" autocomplete="new-password" required></label>'+
+    '<div class="btns"><button class="btn" type="submit">Verbinden</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>','Solaranlage');
+  $('#solForm').onsubmit=async ev=>{
+    ev.preventDefault();if(!S.db)return;
+    const v=id=>$('#'+id).value.trim();
+    try{
+      const z=await solarEncrypt({appkey:v('solAk'),secret:v('solSk'),user:v('solU'),pass:$('#solP').value,region:'eu'});
+      await S.db.collection('config').doc('solarZugang').set(Object.assign(z,{at:Date.now(),by:S.name||''}));
+      closeSheet();toast('Gespeichert! Die ersten Werte kommen in ein paar Minuten');
+    }catch(e){if(e&&e.code)handleWriteError(e);else toast('Dieser Browser kann das leider nicht')}
+  };
+}
+async function solarDisconnect(){
+  if(!S.db)return;
+  try{await S.db.collection('config').doc('solarZugang').delete();await S.db.collection('config').doc('solar').delete();toast('Solaranlage getrennt')}catch(e){handleWriteError(e)}
+}
+
 function renderTermine(){
   const box=$('#calBody'),t=today(),m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   const first=new Date(y,mo,1),start=addDays(first,-((first.getDay()+6)%7));
@@ -629,7 +699,7 @@ function renderTermine(){
   }
   g+='</div>';
   const sel=parse(S.calSel),its=itemsOn(sel),isToday=S.calSel===key(t),inMonth=y===t.getFullYear()&&mo===t.getMonth();
-  let h=statusNote()+glanceHtml();
+  let h=statusNote()+glanceHtml()+solarHtml();
   h+='<div class="card month"><div class="mhead"><h3>'+MO[mo]+' <span>'+y+'</span></h3><div class="mnav"><button id="mPrev" aria-label="Voriger Monat" '+(m<=minM?'disabled':'')+'>'+I.left+'</button><button id="mNext" aria-label="Nächster Monat" '+(m>=maxM?'disabled':'')+'>'+I.right+'</button></div></div>'+g+
     ((isToday&&inMonth)?'':'<div class="mfoot"><button class="pillbtn" id="calToday">Zu heute</button></div>')+'</div>';
   const rd=diffDays(t,sel);
@@ -959,8 +1029,11 @@ function renderSettings(){
      opt('🌙','Nachtruhe','Zwischen 22 und 7 Uhr keine Nachrichten',swc('nt-quiet',n.quiet))+
      (S.push==='on'?'<div class="opt"><div class="lab"><b>Test-Nachricht</b><small>So sieht eine Erinnerung aus</small></div><button class="btn ghost sm" id="ntTest">Schicken</button></div>':'')+
      '</div><p class="foot">'+(S.name?'':'Tipp: Oben auswählen, wer dieses Handy benutzt. ')+'Die Auswahl gilt nur für dieses Handy.</p>';
+  h+='<p class="sgroup">Solaranlage</p><div class="rows"><div class="opt"><span class="em" aria-hidden="true">☀️</span><div class="lab"><b>iSolarCloud</b><small>'+solarStatus()+'</small></div><button class="btn'+(S.solarZ?' ghost':'')+' sm" id="solSet"'+(S.canWrite?'':' disabled')+'>'+(S.solarZ?'Ändern':'Verbinden')+'</button></div>'+
+     (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
+     '</div><p class="foot">Zeigt im Kalender, was die Anlage gerade erzeugt. Wird alle 5 Minuten aktualisiert.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 11 · Kalender & Einkauf</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 12 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
@@ -978,6 +1051,8 @@ function renderSettings(){
   const pb=$('#pushOn');if(pb)pb.onclick=pushEnable;
   const po=$('#pushOff');if(po)po.onclick=pushDisable;
   const ps=$('#pushSetup');if(ps)ps.onclick=pushSetup;
+  const sb=$('#solSet');if(sb)sb.onclick=openSolarSheet;
+  const so=$('#solOff');if(so)so.onclick=solarDisconnect;
 }
 
 /* ============ Push ============ */
@@ -1074,6 +1149,8 @@ function connect(){
   S.loading=false;S.canWrite=true;S.readOnlyReason='';render();
   const fail=e=>{if(e&&e.code==='permission-denied'){unsubs.forEach(u=>u());unsubs=[];S.db=null;askCode('Der Familien-Code stimmt nicht. Bitte neu eingeben.')}};
   unsubs.push(base.collection('config').doc('muell').onSnapshot(snap=>{S.muell=snap.exists?snap.data():null;renderCal()},fail));
+  unsubs.push(base.collection('config').doc('solar').onSnapshot(snap=>{S.solar=snap.exists?snap.data():null;if(S.calTab==='termine')renderCal();renderSettings()},fail));
+  unsubs.push(base.collection('config').doc('solarZugang').onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.solarZ=d?{at:d.at||0}:null;if(S.calTab==='termine')renderCal();renderSettings()},fail));
   unsubs.push(base.collection('config').doc('push').onSnapshot(snap=>{
     const old=S.pushCfg&&S.pushCfg.vapidPublic;S.pushCfg=snap.exists?snap.data():{};
     if(old&&old!==S.pushCfg.vapidPublic&&S.push==='on'){S.push='off';pushReg().then(r=>r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
