@@ -136,8 +136,8 @@ async function due() {
       // 29. Februar in Nicht-Schaltjahren am 28. feiern
       if (mo === 1 && d === 29 && addDays(new Date(today.getFullYear(), 1, 28), 1).getMonth() !== 1) hit = today.getMonth() === 1 && today.getDate() === 28;
       if (!hit || (y && y > today.getFullYear())) continue;
-      const age = y ? today.getFullYear() - y : null;
-      out.push({ kind: 'geburtstage', id: `bd_${T}_${b.id}`, title: '🎂 Geburtstag', body: `${b.name} hat heute Geburtstag${age ? ` und wird ${age}` : ''}! 🎉` });
+      const age = y ? today.getFullYear() - y : null, wed = /hochzeitstag/i.test(b.name);
+      out.push({ kind: 'geburtstage', id: `bd_${T}_${b.id}`, title: wed ? '💍 Hochzeitstag' : '🎂 Geburtstag', body: wed ? `Heute: ${b.name}${age ? ` (${age}.)` : ''} 🎉` : `${b.name} hat heute Geburtstag${age ? ` und wird ${age}` : ''}! 🎉` });
     }
   }
 
