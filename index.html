@@ -414,7 +414,9 @@ a{color:inherit}
 .sv-chart{width:100%;height:auto;display:block;overflow:visible}
 .sv-chart .ax{font-size:10px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
 .sv-chart .grd{stroke:var(--line);stroke-width:1}
-.sv-legend{display:flex;gap:14px;margin-top:8px;font-size:.76rem;color:var(--ink-2)}
+.sv-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.76rem;color:var(--ink-2)}
+.sv-legend span{white-space:nowrap}
+.sv-hint{font-size:.7rem;color:var(--ink-3);margin:4px 0 0}
 .sv-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .sv-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sv-tile{background:var(--surface);border-radius:var(--r-m);padding:14px;box-shadow:var(--shadow-1),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -470,6 +472,20 @@ a{color:inherit}
 .sv-rec .r b{display:block;font-size:.92rem;font-weight:650}
 .sv-rec .r small{font-size:.74rem;color:var(--ink-3)}
 .sv-rec .r .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-rng{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 12px;padding:2px 4px}
+.sv-rng::-webkit-scrollbar{display:none}
+.sv-rng button{flex:none;padding:7px 11px;border-radius:999px;font-size:.78rem;font-weight:650;color:var(--ink-2);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s}
+.sv-rng button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);box-shadow:none}
+.sv-cw{position:relative;touch-action:pan-y}
+.sv-tip{position:absolute;top:-6px;display:none;gap:10px;align-items:center;background:var(--primary);color:var(--primary-ink);border-radius:12px;padding:7px 11px;font-size:.76rem;white-space:nowrap;box-shadow:var(--shadow-2);pointer-events:none;z-index:2}
+.sv-tip b{font-weight:700}
+.sv-tip span{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.sv-tip i{width:8px;height:8px;border-radius:50%}
+.sv-rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sv-rstats div{background:var(--surface-2);border-radius:14px;padding:10px 10px 11px;min-width:0}
+.sv-rstats b{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-rstats small{font-size:.7rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.sv-goal{max-width:260px;margin:12px auto 0}.sv-goal small{display:block;font-size:.72rem;color:var(--ink-3);margin-top:5px}
 .sv-warn{background:var(--gold-soft);color:var(--ink);border-radius:var(--r-m);padding:12px 14px;font-size:.84rem;line-height:1.45}
 @media (min-width:700px){
   .scrim{align-items:center}
@@ -557,7 +573,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 const S={tab:'kal',calTab:'termine',calMonth:null,calSel:'',agDays:60,agObs:null,
   events:[],bdays:[],bdaysLoaded:false,muell:null,shop:[],
-  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,solarPreise:null,
+  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,solarPreise:null,svRange:(v=>v==null||v==='day'||!+v?'day':+v)(localStorage.getItem('frahm-svrange')),svScrub:false,svMeta:null,
   name:lsGet('frahm-name')||''};
 
 /* ============ Datum ============ */
@@ -755,28 +771,74 @@ function svFlowSvg(s){
   if(hasB)h+=node('batt','var(--batt)',ic.batt,Math.round(s.soc)+' %',f.batt>0?'LÄDT '+fmtW(f.batt):f.batt<0?'ENTLÄDT '+fmtW(-f.batt):'AKKU');
   return h+'</svg>';
 }
-function svDayChart(pts){
-  const W=340,H=170,L=30,R=8,T=10,B=22,iw=W-L-R,ih=H-T-B;
-  const P=(pts||[]).filter(p=>p&&p.t!=null);
-  const max=Math.max(500,...P.map(p=>Math.max(p.pv||0,p.load||0)))*1.12;
-  const t0=Math.min(360,...P.map(p=>p.t)),t1=Math.max(1260,...P.map(p=>p.t));
-  const X=t=>L+(t-t0)/(t1-t0)*iw,Y=w=>T+ih-(Math.max(0,w)/max)*ih;
-  let h='<svg class="sv-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tagesverlauf"><defs><linearGradient id="svA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB13B" stop-opacity=".55"/><stop offset="1" stop-color="#FFB13B" stop-opacity=".03"/></linearGradient></defs>';
-  const step=max>6000?2000:max>3000?1000:500;
-  for(let v=0;v<=max;v+=step)h+='<line class="grd" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="ax" x="'+(L-5)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+(v/1000).toLocaleString('de-DE')+'</text>';
-  for(let hr=Math.ceil(t0/180)*3;hr*60<=t1;hr+=3)h+='<text class="ax" x="'+X(hr*60)+'" y="'+(H-5)+'" text-anchor="middle">'+hr+' Uhr</text>';
-  const pv=P.filter(p=>p.pv!=null);
-  if(pv.length>1){
-    const ln=pv.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.pv).toFixed(1)).join(' ');
-    h+='<path d="'+ln+' L'+X(pv[pv.length-1].t).toFixed(1)+' '+Y(0)+' L'+X(pv[0].t).toFixed(1)+' '+Y(0)+'Z" fill="url(#svA)"/><path d="'+ln+'" fill="none" stroke="var(--sun)" stroke-width="2.4" stroke-linejoin="round"/>';
-  }
-  const ld=P.filter(p=>p.load!=null);
-  if(ld.length>1)h+='<path d="'+ld.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.load).toFixed(1)).join(' ')+'" fill="none" stroke="var(--home)" stroke-width="2" stroke-linejoin="round" opacity=".9"/>';
-  const n=new Date(),nt=n.getHours()*60+n.getMinutes();
-  if(nt>=t0&&nt<=t1)h+='<line x1="'+X(nt)+'" x2="'+X(nt)+'" y1="'+T+'" y2="'+(T+ih)+'" stroke="var(--ink-3)" stroke-dasharray="3 3"/>';
-  const last=pv[pv.length-1];if(last)h+='<circle cx="'+X(last.t)+'" cy="'+Y(last.pv)+'" r="4.5" fill="var(--sun)" stroke="var(--surface)" stroke-width="2"/>';
-  if(P.length<2)h+='<text class="ax" x="'+(L+iw/2)+'" y="'+(T+ih/2)+'" text-anchor="middle" style="font-size:12px">Der Verlauf füllt sich ab jetzt alle 5 Minuten</text>';
+const SV_RANGES=[['day','Tag'],[720,'12 Std'],[180,'3 Std'],[60,'1 Std'],[30,'30 Min'],[15,'15 Min'],[5,'5 Min']];
+function svSmooth(P){ // weiche Kurve (monoton, schießt nicht über)
+  if(P.length<3)return P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/((P[i+1][0]-P[i][0])||1));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  let s='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);
+  for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;s+=' C'+(P[i][0]+h).toFixed(1)+' '+(P[i][1]+m[i]*h).toFixed(1)+' '+(P[i+1][0]-h).toFixed(1)+' '+(P[i+1][1]-m[i+1]*h).toFixed(1)+' '+P[i+1][0].toFixed(1)+' '+P[i+1][1].toFixed(1)}
+  return s;
+}
+function svHM(t){t=Math.round(t);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function svWin(pts,range){
+  const n=new Date(),nt=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,P=(pts||[]).filter(p=>p&&p.t!=null).sort((a,b)=>a.t-b.t);
+  let t0,t1;
+  if(range==='day'){t0=Math.min(360,P.length?P[0].t:360);t1=Math.max(1260,P.length?P[P.length-1].t:1260,nt)}else{t1=Math.max(nt,P.length?P[P.length-1].t:0);t0=t1-range}
+  const inW=P.filter(p=>p.t>=t0&&p.t<=t1),before=P.filter(p=>p.t<t0).pop();
+  return {t0,t1,nt,P:before&&range!=='day'?[before,...inW]:inW,inW};
+}
+function svStats(w){ // Energie im Zeitraum (Trapez), Durchschnitt, Spitze
+  const P=w.P.filter(p=>p.pv!=null);let wh=0;
+  for(let i=1;i<P.length;i++){const a=Math.max(w.t0,P[i-1].t),b=P[i].t;if(b>a)wh+=(P[i-1].pv+P[i].pv)/2*(b-a)/60}
+  const IN=w.inW.filter(p=>p.pv!=null),mx=IN.reduce((a,p)=>p.pv>(a?a.pv:-1)?p:a,null);
+  const dur=Math.max(1,Math.min(w.t1,w.nt)-w.t0);
+  return {wh,avg:wh/(dur/60),max:mx,n:w.inW.length};
+}
+function svChart(pts,range){
+  const W=340,H=190,L=30,R=34,T=12,B=24,iw=W-L-R,ih=H-T-B,w=svWin(pts,range),P=w.P;
+  const hasSoc=P.some(p=>p.soc!=null),hasLoad=P.some(p=>p.load!=null);
+  const rawMax=Math.max(0,...P.map(p=>Math.max(p.pv||0,hasLoad?p.load||0:0)));
+  const step=[100,200,250,500,1000,2000,2500,5000][[100,200,250,500,1000,2000,2500,5000].findIndex(s=>rawMax*1.15/s<=4)]||5000,max=Math.max(step*2,Math.ceil(rawMax*1.15/step)*step);
+  const X=t=>L+(t-w.t0)/(w.t1-w.t0)*iw,Y=v=>T+ih-(Math.max(0,v)/max)*ih,Ys=v=>T+ih-(Math.max(0,Math.min(100,v))/100)*ih;
+  let h='<svg class="sv-chart" id="svChart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Verlauf"><defs><linearGradient id="svA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB13B" stop-opacity=".6"/><stop offset="1" stop-color="#FFB13B" stop-opacity=".02"/></linearGradient><linearGradient id="svL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--home)" stop-opacity=".22"/><stop offset="1" stop-color="var(--home)" stop-opacity="0"/></linearGradient><clipPath id="svClip"><rect x="'+L+'" y="0" width="'+iw+'" height="'+(T+ih+1)+'"/></clipPath></defs>';
+  for(let v=0;v<=max;v+=step)h+='<line class="grd" x1="'+L+'" x2="'+(L+iw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text class="ax" x="'+(L-6)+'" y="'+(Y(v)+3)+'" text-anchor="end">'+(max>=2000?(v/1000).toLocaleString('de-DE'):v)+'</text>';
+  if(hasSoc){[0,50,100].forEach(v=>h+='<text class="ax" x="'+(L+iw+6)+'" y="'+(Ys(v)+3)+'" style="fill:var(--batt)">'+v+'%</text>')}
+  const span=w.t1-w.t0,tick=range==='day'?180:span>=720?120:span>=180?30:span>=60?15:span>=30?5:span>=15?5:1;
+  for(let t=Math.ceil(w.t0/tick)*tick;t<=w.t1;t+=tick){const x=X(t);if(x<L+8||x>L+iw-8)continue;h+='<line class="grd" x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ih)+'" stroke-dasharray="2 4"/><text class="ax" x="'+x+'" y="'+(H-6)+'" text-anchor="middle">'+(range==='day'?Math.floor(t/60)+' Uhr':svHM(t))+'</text>'}
+  h+='<g clip-path="url(#svClip)">';
+  const pv=P.filter(p=>p.pv!=null).map(p=>[X(p.t),Y(p.pv)]);
+  if(hasLoad){const ld=P.filter(p=>p.load!=null).map(p=>[X(p.t),Y(p.load)]);if(ld.length>1){const c=svSmooth(ld);h+='<path d="'+c+' L'+ld[ld.length-1][0]+' '+Y(0)+' L'+ld[0][0]+' '+Y(0)+'Z" fill="url(#svL)"/><path d="'+c+'" fill="none" stroke="var(--home)" stroke-width="2" stroke-linejoin="round"/>'}}
+  if(pv.length>1){const c=svSmooth(pv);h+='<path class="sv-draw" d="'+c+' L'+pv[pv.length-1][0]+' '+Y(0)+' L'+pv[0][0]+' '+Y(0)+'Z" fill="url(#svA)"/><path d="'+c+'" fill="none" stroke="var(--sun)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'}
+  if(hasSoc){const sc=P.filter(p=>p.soc!=null).map(p=>[X(p.t),Ys(p.soc)]);if(sc.length>1)h+='<path d="'+svSmooth(sc)+'" fill="none" stroke="var(--batt)" stroke-width="1.8" stroke-dasharray="5 4" opacity=".9"/>'}
+  if(w.inW.length<=30)P.filter(p=>p.t>=w.t0&&p.pv!=null).forEach(p=>h+='<circle cx="'+X(p.t)+'" cy="'+Y(p.pv)+'" r="'+(range!=='day'&&span<=60?3.4:2.2)+'" fill="var(--surface)" stroke="var(--sun)" stroke-width="1.8"/>');
+  h+='</g>';
+  if(w.nt>=w.t0&&w.nt<=w.t1)h+='<line x1="'+X(w.nt)+'" x2="'+X(w.nt)+'" y1="'+T+'" y2="'+(T+ih)+'" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3"/><text class="ax" x="'+Math.min(L+iw-2,X(w.nt))+'" y="'+(T+8)+'" text-anchor="end" style="font-weight:700;fill:var(--ink-2)">jetzt </text>';
+  const last=P.filter(p=>p.pv!=null).pop();if(last&&last.t>=w.t0)h+='<circle cx="'+X(last.t)+'" cy="'+Y(last.pv)+'" r="9" fill="var(--sun)" opacity=".18"><animate attributeName="r" values="5;12;5" dur="2s" repeatCount="indefinite"/></circle><circle cx="'+X(last.t)+'" cy="'+Y(last.pv)+'" r="4.5" fill="var(--sun)" stroke="var(--surface)" stroke-width="2"/>';
+  if(w.inW.length<2)h+='<text class="ax" x="'+(L+iw/2)+'" y="'+(T+ih/2-4)+'" text-anchor="middle" style="font-size:12px;font-weight:600;fill:var(--ink-2)">'+(w.inW.length?'1 Messwert in diesem Zeitraum':'Noch kein Messwert in diesem Zeitraum')+'</text><text class="ax" x="'+(L+iw/2)+'" y="'+(T+ih/2+12)+'" text-anchor="middle">Sungrow liefert etwa alle 5 Minuten neue Zahlen</text>';
+  h+='<g id="svCross" style="display:none"><line id="svCrossL" y1="'+T+'" y2="'+(T+ih)+'" stroke="var(--ink-2)" stroke-width="1.2"/><circle id="svCrossP" r="5.5" fill="var(--sun)" stroke="var(--surface)" stroke-width="2.5"/><circle id="svCrossH" r="4.5" fill="var(--home)" stroke="var(--surface)" stroke-width="2"/></g>';
+  S.svMeta={unit:max>=2000?'kW':'W',L,iw,t0:w.t0,t1:w.t1,X,Y,Ys,P:P.filter(p=>p.t>=w.t0||range==='day'),W};
   return h+'</svg>';
+}
+function svBindChart(){
+  const svg=$('#svChart'),tip=$('#svTip');if(!svg||!tip||!S.svMeta)return;
+  const M=S.svMeta,box=svg.parentElement;
+  const show=ev=>{
+    const r=svg.getBoundingClientRect(),cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)/r.width*M.W;
+    const t=M.t0+(cx-M.L)/M.iw*(M.t1-M.t0);
+    let best=null;M.P.forEach(p=>{if(!best||Math.abs(p.t-t)<Math.abs(best.t-t))best=p});if(!best)return;
+    const x=M.X(best.t);$('#svCross').style.display='';$('#svCrossL').setAttribute('x1',x);$('#svCrossL').setAttribute('x2',x);
+    const cp=$('#svCrossP');if(best.pv!=null){cp.style.display='';cp.setAttribute('cx',x);cp.setAttribute('cy',M.Y(best.pv))}else cp.style.display='none';
+    const ch=$('#svCrossH');if(best.load!=null){ch.style.display='';ch.setAttribute('cx',x);ch.setAttribute('cy',M.Y(best.load))}else ch.style.display='none';
+    tip.innerHTML='<b>'+svHM(best.t)+' Uhr</b><span><i style="background:var(--sun)"></i>'+fmtW(best.pv)+'</span>'+(best.load!=null?'<span><i style="background:var(--home)"></i>'+fmtW(best.load)+'</span>':'')+(best.soc!=null?'<span><i style="background:var(--batt)"></i>'+Math.round(best.soc)+' %</span>':'');
+    const px=x/M.W*r.width;tip.style.display='flex';const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px-tw/2))+'px';
+    S.svScrub=true;
+  };
+  const hide=()=>{$('#svCross')&&($('#svCross').style.display='none');tip.style.display='none';S.svScrub=false};
+  svg.addEventListener('touchstart',e=>{show(e)},{passive:true});
+  svg.addEventListener('touchmove',e=>{e.preventDefault();show(e)},{passive:false});
+  svg.addEventListener('touchend',()=>setTimeout(hide,1600));
+  svg.addEventListener('mousemove',show);svg.addEventListener('mouseleave',hide);
 }
 function svDays(days){
   const t=today(),list=[];
@@ -868,10 +930,15 @@ function renderSolar(){
   if(s.ok===false)h+='<div class="sv-warn">Gerade kommen keine neuen Werte an'+(s.msg?' ('+esc(s.msg)+')':'')+'. Angezeigt wird der letzte Stand von '+hm+' Uhr.</div>';
   const hr=new Date().getHours(),night=(s.pv||0)<20&&(hr<8||hr>=17);
   const moon='<svg class="sv-moon" viewBox="0 0 80 80"><defs><radialGradient id="svM" cx="35%" cy="35%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9CFEA"/></radialGradient></defs><circle cx="40" cy="40" r="26" fill="url(#svM)"/><circle cx="52" cy="32" r="22" fill="var(--surface)"/><circle cx="14" cy="16" r="1.6" fill="var(--ink-3)"/><circle cx="66" cy="62" r="1.3" fill="var(--ink-3)"/><circle cx="70" cy="14" r="1" fill="var(--ink-3)"/></svg>';
-  h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. Morgen früh geht es weiter.</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+(min<1?'gerade eben':min<60?'vor '+min+' Min.':'Stand '+hm+' Uhr')+'</span></div>'+
-    '<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div></div>';
+  h+='<div class="card sv-hero'+(night?' night':'')+'">'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. Morgen früh geht es weiter.</div>':svRing(s,peak))+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'">'+svAge(s.at)+'</span></span></div>'+
+    (()=>{const dd=(S.solarTage&&S.solarTage.days)||{},tk=key(today());let best=0;for(const k in dd)if(k!==tk&&dd[k]&&dd[k].pv>best)best=dd[k].pv;if(!best||s.today==null)return '';const pc=Math.round(s.today/best*100);return '<div class="sv-goal"><div class="sv-bar" style="--c:var(--sun)"><i style="width:'+Math.min(100,pc)+'%"></i></div><small>'+(pc>=100?'🏆 Neuer Rekordtag!':pc+' % vom besten Tag ('+fmtWh(best)+')')+'</small></div>'})()+'<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div></div>';
   if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+'</div>';
-  h+='<div class="card"><h3>Heute<span>'+fmtWh(s.today)+'</span></h3>'+svDayChart(pts)+'<div class="sv-legend"><span><i style="background:var(--sun)"></i>Erzeugung</span>'+(pts.some(p=>p.load!=null)?'<span><i style="background:var(--home)"></i>Verbrauch</span>':'')+'<span style="margin-left:auto">kW</span></div></div>';
+  { const rg=S.svRange||'day',w=svWin(pts,rg),st=svStats(w);
+    h+='<div class="card"><h3>Verlauf<span>'+(rg==='day'?'heute':'letzte '+SV_RANGES.find(x=>x[0]===rg)[1])+'</span></h3>'+
+      '<div class="sv-rng" role="group" aria-label="Zeitraum">'+SV_RANGES.map(x=>'<button data-rg="'+x[0]+'" aria-pressed="'+(String(x[0])===String(rg))+'">'+x[1]+'</button>').join('')+'</div>'+
+      '<div class="sv-cw">'+svChart(pts,rg)+'<div class="sv-tip" id="svTip"></div></div>'+
+      '<div class="sv-legend"><span><i style="background:var(--sun)"></i>Erzeugung</span>'+(pts.some(p=>p.load!=null)?'<span><i style="background:var(--home)"></i>Verbrauch</span>':'')+(pts.some(p=>p.soc!=null)?'<span><i style="background:var(--batt)"></i>Akku %</span>':'')+'<span style="margin-left:auto;color:var(--ink-3)">'+S.svMeta.unit+'</span></div><p class="sv-hint">Zum Ablesen auf die Kurve tippen und ziehen</p>'+
+      '<div class="sv-rstats"><div><b>'+(rg==='day'&&s.today!=null?fmtWh(s.today):st.wh>=1000?fmtWh(st.wh):Math.round(st.wh)+' Wh')+'</b><small>erzeugt</small></div><div><b>'+fmtW(st.avg)+'</b><small>Ø Leistung</small></div><div><b>'+(st.max?fmtW(st.max.pv):'–')+'</b><small>'+(st.max?'Spitze '+svHM(st.max.t):'Spitze')+'</small></div></div></div>'; }
   // Wohin ging der Solarstrom, woher kam der Hausstrom?
   const D2=[];
   if(s.today>0&&s.feedToday!=null){const own=Math.max(0,s.today-s.feedToday),pc=Math.round(own/s.today*100);
@@ -879,26 +946,25 @@ function renderSolar(){
   if(s.loadToday>0&&s.buyToday!=null){const sol=Math.max(0,s.loadToday-s.buyToday),pc=Math.round(sol/s.loadToday*100);
     D2.push('<div class="card sv-donut">'+svDonut([{v:sol,c:'var(--batt)'},{v:Math.min(s.loadToday,s.buyToday),c:'var(--ink-4)'}],pc+' %','AUTARK')+'<b>Hausstrom heute</b><div class="lg"><span><i style="background:var(--batt)"></i>'+fmtWh(sol)+' eigen</span><span><i style="background:var(--ink-4)"></i>'+fmtWh(s.buyToday)+' gekauft</span></div></div>')}
   if(D2.length===2)h+='<div class="sv-donuts">'+D2.join('')+'</div>';else if(D2.length)h+=D2[0];
-  const T=[];
-  if(s.loadToday!=null)T.push(svTile('var(--home)','Verbraucht',fmtWh(s.loadToday),'heute im Haus'));
-  if(s.feedToday!=null)T.push(svTile('var(--sun-2)','Eingespeist',fmtWh(s.feedToday),'heute ins Netz'));
-  if(s.buyToday!=null)T.push(svTile('var(--grid)','Bezogen',fmtWh(s.buyToday),'heute aus dem Netz'));
-  if(s.load!=null)T.push(svTile('var(--home)','Verbrauch jetzt',(s.est?'≈ ':'')+fmtW(s.load),s.est?'Ø der letzten 15 Min.':'gerade im Haus'));
-  if(T.length)h+='<div class="sv-tiles">'+T.join('')+'</div>';
   if(s.soc!=null){const c=s.soc>=50?'var(--batt)':s.soc>=20?'#F5A524':'#E5484D',f=svFlows(s);
     h+='<div class="card"><h3>Akku<span>'+(f.batt>0?'lädt mit '+fmtW(f.batt):f.batt<0?'entlädt mit '+fmtW(-f.batt):'ruht')+'</span></h3><div class="sv-batt" style="--c:'+c+'"><div class="cell"><i style="width:'+Math.max(2,Math.min(100,s.soc))+'%"></i></div><b>'+Math.round(s.soc)+' %</b></div></div>'}
   const D=svDays(Object.assign({},S.solarTage&&S.solarTage.days,s.today!=null?{[key(today())]:{pv:s.today}}:{}));
   h+='<div class="card"><h3>Letzte 14 Tage<span>'+(D.n?fmtWh(D.sum)+' gesamt':'')+'</span></h3>'+D.svg+(D.n<2?'<p class="sv-note" style="margin-top:8px">Die Balken füllen sich ab heute jeden Tag.</p>':'')+'</div>';
   h+=svMoney(s)+svEco(s)+svRecords(s,pts);
-  h+='<p class="sv-note">'+(s.name?esc(s.name)+' · ':'')+'Stand '+hm+' Uhr · aktualisiert sich alle 5 Minuten von selbst<br>Daten von iSolarCloud</p></div>';
+  h+='<p class="sv-note">'+(s.name?esc(s.name)+' · ':'')+'Stand '+hm+' Uhr · prüft alle 2 Minuten auf neue Werte<br>Daten von iSolarCloud (Sungrow liefert etwa alle 5 Minuten neue Zahlen)</p></div>';
   el.innerHTML=h;
   const pb=$('#svPrice');if(pb)pb.onclick=openSolarPrices;
+  el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const v=b.dataset.rg;S.svRange=v==='day'?'day':+v;lsSet('frahm-svrange',String(S.svRange));renderSolar()});
+  const ab=el.querySelector('.sv-rng [aria-pressed="true"]');if(ab)ab.scrollIntoView({block:'nearest',inline:'center'});
+  svBindChart();
 }
-setInterval(()=>{if(S.tab==='solar'&&!document.hidden)renderSolar()},30000);
+function svAge(at){const sec=Math.max(0,Math.round((Date.now()-at)/1000));if(sec<60)return 'vor '+sec+' Sek.';const m=Math.floor(sec/60);if(m<60)return 'vor '+m+':'+String(sec%60).padStart(2,'0')+' Min.';const d=new Date(at);return 'Stand '+svHM(d.getHours()*60+d.getMinutes())+' Uhr'}
+setInterval(()=>{const e=$('#svAge');if(e&&S.tab==='solar')e.textContent=svAge(+e.dataset.at)},1000);
+setInterval(()=>{if(S.tab==='solar'&&!document.hidden&&!S.svScrub)renderSolar()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='solar')renderSolar()});
 // Wischen nach links/rechts wechselt zwischen Kalender, Einkauf und Solar
 (()=>{const TABS=['kal','shop','solar'];let sx=0,sy=0,ok=false;const m=document.querySelector('main');if(!m)return;
-  m.addEventListener('touchstart',e=>{const t=e.target;ok=e.touches.length===1&&!t.closest('#grid,input,textarea,select,.seg,.chips');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  m.addEventListener('touchstart',e=>{const t=e.target;ok=e.touches.length===1&&!t.closest('#grid,input,textarea,select,.seg,.chips,.sv-cw,.sv-rng');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
   m.addEventListener('touchend',e=>{if(!ok||$('#scrim')||S.setOpen)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length)setTab(TABS[i])}},{passive:true});
 })();
@@ -1333,9 +1399,9 @@ function renderSettings(){
      '</div><p class="foot">'+(S.name?'':'Tipp: Oben auswählen, wer dieses Handy benutzt. ')+'Die Auswahl gilt nur für dieses Handy.</p>';
   h+='<p class="sgroup">Solaranlage</p><div class="rows"><div class="opt"><span class="em" aria-hidden="true">☀️</span><div class="lab"><b>iSolarCloud</b><small>'+solarStatus()+'</small></div><button class="btn'+(S.solarZ?' ghost':'')+' sm" id="solSet"'+(S.canWrite?'':' disabled')+'>'+(S.solarZ?'Ändern':'Verbinden')+'</button></div>'+
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
-     '</div><p class="foot">Zeigt im Kalender, was die Anlage gerade erzeugt. Wird alle 5 Minuten aktualisiert.</p>';
+     '</div><p class="foot">Eigener Bereich „Solar“ unten im Menü. Neue Werte etwa alle 5 Minuten.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 15 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 16 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;

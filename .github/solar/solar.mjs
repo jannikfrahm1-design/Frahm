@@ -1,4 +1,4 @@
-// Holt alle 5 Minuten die Werte der Solaranlage aus iSolarCloud (Sungrow) und legt sie in Firestore ab (config/solar).
+// Holt alle 2 Minuten die Werte der Solaranlage aus iSolarCloud (Sungrow) und legt sie in Firestore ab (config/solar).
 // Läuft als GitHub Action (.github/workflows/solar.yml).
 // Die iSolarCloud-Zugangsdaten gibt man in der App ein (Einstellungen > Solaranlage). Die App verschlüsselt sie
 // mit dem öffentlichen Push-Schlüssel; nur diese Action kann sie mit dem geheimen Teil aus PUSH_GEHEIM wieder lesen.
@@ -62,7 +62,7 @@ function decrypt(z) {
 
 /* ---------- iSolarCloud ---------- */
 class ApiError extends Error { constructor(code, msg) { super(`${msg || 'Fehler'} (${code})`); this.code = code; } }
-let acc = null, accKey = '', token = '', psId = '', psName = '';
+let acc = null, accKey = '', token = '', psId = '', psName = '', lastSig = '', lastWrite = 0;
 
 async function call(path, body, auth = true) {
   const r = await fetch(acc.gw + path, {
@@ -179,21 +179,28 @@ async function realtime() {
   const r = await devicePoints(); mode = 'device'; return r;
 }
 
-// Verlauf für die Diagramme: heute alle 5 Minuten ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
+// Verlauf für die Diagramme: heute bei jeder Änderung ein Punkt (config/solarTag), dazu die Tagessummen der letzten 60 Tage (config/solarTage).
 const pad = n => String(n).padStart(2, '0');
+// Firestore sparen (kostenloses Tageslimit!): Verlauf nur einmal pro Lauf lesen, danach im Speicher fortschreiben.
+let tagCache = null, tageCache = null, tageSig = '';
+async function getTag() { if (!tagCache) tagCache = (await get('config/solarTag')) || {}; return tagCache; }
 async function history(d) {
   const now = new Date(), day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const t = now.getHours() * 60 + now.getMinutes();
-  const tag = await get('config/solarTag');
+  const tag = await getTag();
   let pts = tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : [];
-  pts = pts.filter(x => x && x.t < t - 2);
+  pts = pts.filter(x => x && x.t < t);
   pts.push({ t, pv: d.pv, load: d.load, soc: d.soc, grid: d.grid, lt: d.loadToday, bt: d.buyToday, ft: d.feedToday });
-  await put('config/solarTag', { date: day, pts: pts.slice(-300) });
-  const tage = (await get('config/solarTage')) || {};
+  tagCache = { date: day, pts: pts.slice(-800) };
+  await put('config/solarTag', tagCache);
+  if (!tageCache) tageCache = (await get('config/solarTage')) || {};
+  const tage = tageCache;
   const days = tage.days && typeof tage.days === 'object' ? tage.days : {};
   days[day] = { pv: d.today, feed: d.feedToday, buy: d.buyToday, load: d.loadToday };
   const keep = Object.keys(days).sort().slice(-60);
-  await put('config/solarTage', { days: Object.fromEntries(keep.map(k => [k, days[k]])) });
+  tageCache = { days: Object.fromEntries(keep.map(k => [k, days[k]])) };
+  const sig = JSON.stringify(days[day]);
+  if (sig !== tageSig) { tageSig = sig; await put('config/solarTage', tageCache); }
 }
 
 async function tick() {
@@ -236,7 +243,7 @@ async function tick() {
     if (data.load == null && data.loadToday != null) {
       try {
         const now = new Date(), t = now.getHours() * 60 + now.getMinutes(), day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        const tag = await get('config/solarTag');
+        const tag = await getTag();
         const ref = (tag && tag.date === day && Array.isArray(tag.pts) ? tag.pts : []).filter(x => x && x.lt != null && x.t <= t - 10 && x.t >= t - 30).sort((a, b) => a.t - b.t)[0];
         if (ref) {
           const dt = (t - ref.t) / 60, rate = (a, b) => a != null && b != null ? Math.max(0, a - b) / dt : null;
@@ -247,6 +254,10 @@ async function tick() {
         }
       } catch (e) { console.log('Schätzung:', e.message); }
     }
+    // Nur schreiben, wenn sich etwas geändert hat (Sungrow liefert etwa alle 5 Minuten neue Zahlen), spätestens alle 15 Minuten
+    const sig = JSON.stringify(p);
+    if (sig === lastSig && Date.now() - lastWrite < 15 * 6e4) { console.log('unverändert'); return; }
+    lastSig = sig; lastWrite = Date.now();
     await put('config/solar', data);
     await history(data).catch(e => console.log('Verlauf:', e.message));
     console.log(`Solar: ${data.pv ?? '?'} W, heute ${data.today ?? '?'} Wh, Akku ${data.soc ?? '-'} %`);
@@ -259,11 +270,11 @@ async function tick() {
   }
 }
 
-// Wie bei den Push-Nachrichten: ein Lauf arbeitet 25 Minuten lang und fragt alle 5 Minuten ab.
+// Wie bei den Push-Nachrichten: ein Lauf arbeitet 25 Minuten lang und fragt alle 2 Minuten ab.
 const LOOP_MIN = process.env.NOW || DRY ? 0 : 25;
 const t0 = Date.now();
 for (;;) {
   try { await tick(); } catch (err) { console.log('Fehler:', err.message); }
   if (Date.now() - t0 >= LOOP_MIN * 6e4) break;
-  await new Promise(r => setTimeout(r, 300e3 - (Date.now() % 300e3) + 5e3));
+  await new Promise(r => setTimeout(r, 120e3 - (Date.now() % 120e3) + 5e3));
 }
