@@ -135,7 +135,20 @@ async function tick() {
     console.log('Zugangsdaten geladen.');
   }
   try {
-    if (!token) await login();
+    if (!token) {
+      try { await login(); }
+      catch (e) {
+        if (!/appkey/i.test(e.message)) throw e;
+        // Anderes Rechenzentrum probieren, falls das Konto nicht in Europa angelegt ist
+        let ok = false;
+        for (const [r, gw] of Object.entries(GATEWAYS)) {
+          if (gw === acc.gw) continue;
+          const old = acc.gw; acc.gw = gw;
+          try { await login(); ok = true; console.log('Rechenzentrum:', r); break; } catch (e2) { console.log(r, e2.message); acc.gw = old; }
+        }
+        if (!ok) { const ak = acc.appkey || ''; throw new ApiError(e.code, `${e.message.replace(/ \(.*\)$/, '')}: Appkey passt nicht (eingegeben: ${ak.length} Zeichen${/^[0-9A-F]+$/i.test(ak) ? '' : ', enthält Sonderzeichen'})`); }
+      }
+    }
     if (!psId) await findPlant();
     let p;
     try { p = await realtime(); }

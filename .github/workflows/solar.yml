@@ -11,7 +11,8 @@ permissions:
   actions: write
 concurrency:
   group: solar
-  cancel-in-progress: false
+  # Nach einer Änderung am Abholer sofort mit dem neuen Stand neu starten
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   holen:
     runs-on: ubuntu-latest
