@@ -714,14 +714,41 @@ b,h2,h3,span,small{overflow-wrap:break-word}
 /* Leiste unten: immer beschriftet, Markierung gleitet */
 .dock{padding:0 14px calc(var(--sb) + 10px);gap:10px;align-items:center}
 .dock::before{content:'';position:absolute;inset:-26px 0 0;background:linear-gradient(transparent,var(--bg) 78%);z-index:-1}
-.dock-in{position:relative;flex:0 1 276px;gap:0;padding:5px;border-radius:24px}
+.dock-in{position:relative;flex:0 1 352px;gap:0;padding:5px;border-radius:24px}
 .dock .tab,.dock .tab:not([aria-current="page"]){flex:1 1 0;min-width:0;height:52px;padding:0;flex-direction:column;justify-content:center;gap:3px;font-size:.7rem;border-radius:19px;background:none;box-shadow:none;z-index:1}
 .dock .tab span,.dock .tab:not([aria-current="page"]) span{display:block;line-height:1}
 .dock .tab[aria-current="page"]{color:var(--primary-ink)}
 .dock .tab .badge{position:absolute;top:4px;left:calc(50% + 7px);min-width:17px;height:17px;font-size:.62rem;box-shadow:0 0 0 2px var(--surface)}
-#dockPill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:19px;background:var(--primary);transition:transform .38s var(--ease)}
+#dockPill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:19px;background:var(--primary);transition:transform .38s var(--ease)}
 .fab{pointer-events:auto;flex:none;width:58px;height:58px;border-radius:22px}
 .toast{bottom:calc(var(--sb) + 86px)}
+/* Kameras */
+a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+.cams{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:560px){.cams{grid-template-columns:1fr 1fr}}
+.cam{display:block;width:100%;text-align:left;padding:0!important;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s var(--ease)}
+.cam:active{transform:scale(.98)}
+.cam-img{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:#0B1220;color:#8A96AD}
+.cam-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-img.err img{display:none}
+.cam-img>svg{width:40px;height:40px;opacity:.75}
+.cam-tag{position:absolute;left:10px;top:10px;z-index:1;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.05em}
+.cam-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:#FF4D4F}
+.cam-tag.off::before{background:#9AA7C0}
+.cam-bd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px}
+.cam-bd b{display:block;font-size:1rem}
+.cam-bd small{display:block;margin-top:2px;color:var(--ink-2);font-size:.82rem}
+.cam-bd>svg{width:20px;height:20px;flex:0 0 auto;color:var(--ink-2)}
+.cam-foot{display:flex;gap:10px;margin-top:4px}
+.cam-foot .btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.camview{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;background:#000;color:#fff;padding-top:var(--st);animation:fade .2s}
+.camview-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.camview-head b{flex:1;min-width:0;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camview-head button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.camview-head button svg{width:20px;height:20px}
+.camview iframe{flex:1;width:100%;border:0;background:#000}
+.camview-foot{display:flex;gap:10px;padding:12px 14px calc(var(--sb) + 12px)}
+.camview-foot .btn{text-decoration:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff}
 /* Einstellungen */
 .opt .tile{margin:-2px 0}
 .set{overflow-x:hidden}
@@ -811,6 +838,7 @@ b,h2,h3,span,small{overflow-wrap:break-word}
       <div id="shopBody"></div>
     </section>
     <section id="v-solar" aria-label="Solaranlage" hidden></section>
+    <section id="v-cam" aria-label="Kameras" hidden></section>
   </main>
 </div>
 
@@ -820,6 +848,7 @@ b,h2,h3,span,small{overflow-wrap:break-word}
     <button class="tab" data-tab="kal" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Kalender</span></button>
     <button class="tab" data-tab="shop" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.3 10.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Einkauf</span><i class="badge" id="shopBadge" hidden></i></button>
     <button class="tab" data-tab="solar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>Solar</span></button>
+    <button class="tab" data-tab="cam" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13.5" height="11" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg><span>Kameras</span></button>
   </div>
   <button class="fab" id="fab" aria-label="Neu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
@@ -876,6 +905,7 @@ S.calMonth=new Date(today().getFullYear(),today().getMonth(),1);S.calSel=key(tod
 
 /* ============ Symbole ============ */
 const I={
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="13.5" height="11" rx="3"/><path d="m16 10.5 5-3v9l-5-3"/></svg>',
   left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -1022,13 +1052,14 @@ function statusNote(){
 }
 
 /* ============ Kopf & Leiste ============ */
-const TABS=['kal','shop','solar'];
+const TABS=['kal','shop','solar','cam'];
 function calm(){return S.look&&S.look.motion==='reduce'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function setTab(t,from){ // from: schon hereingewischt, dann ohne eigene Bewegung
   const old=S.tab,dir=TABS.indexOf(t)-TABS.indexOf(old);
   if(old!==t){S.tab=t;window.scrollTo(0,0)}
-  $('#v-kal').hidden=t!=='kal';$('#v-shop').hidden=t!=='shop';$('#v-solar').hidden=t!=='solar';$('#fab').hidden=t==='solar';
+  $('#v-kal').hidden=t!=='kal';$('#v-shop').hidden=t!=='shop';$('#v-solar').hidden=t!=='solar';$('#v-cam').hidden=t!=='cam';$('#fab').hidden=t==='solar'||t==='cam';
   if(t==='solar')renderSolar();
+  if(t==='cam')camShow();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   $('#dockPill').style.transform='translateX('+TABS.indexOf(t)*100+'%)';
   // Neuer Bereich gleitet aus der Richtung herein, in der er unten in der Leiste liegt
@@ -1066,6 +1097,10 @@ function renderHead(){
     const s=S.solar;
     $('#eyebrow').textContent=s&&s.at?(s.pv>20?'Die Sonne liefert':'Solaranlage'):'Solaranlage';
     $('#title').innerHTML='Solar<em>.</em>';
+  }else if(S.tab==='cam'){
+    const n=S.cams?S.cams.length:0;
+    $('#eyebrow').textContent=n?n+(n===1?' Kamera':' Kameras'):'Zuhause';
+    $('#title').innerHTML='Kameras<em>.</em>';
   }else{
     $('#eyebrow').textContent=WD[t.getDay()]+', '+t.getDate()+'. '+MO[t.getMonth()];
     $('#title').innerHTML=S.name?'Moin, '+esc(S.name)+'<em>.</em>':'Kalender<em>.</em>';
@@ -1084,7 +1119,7 @@ $('#fab').onclick=()=>{
 $('#btnSet').onclick=openSettings;
 $('#btnSearch').onclick=openSearch;
 
-function render(){renderHead();renderCal();renderShop();renderSolar()}
+function render(){renderHead();renderCal();renderShop();renderSolar();renderCam()}
 
 /* ============ Solar-Bereich (eigener Reiter) ============ */
 function svFlows(s){
@@ -1393,10 +1428,73 @@ function svAge(at){const sec=Math.max(0,Math.round((Date.now()-at)/1000));if(sec
 setInterval(()=>{const e=$('#svAge');if(e&&S.tab==='solar')e.textContent=svAge(+e.dataset.at)},1000);
 setInterval(()=>{if(S.tab==='solar'&&!document.hidden&&!S.svScrub)renderSolar()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='solar')renderSolar()});
-// Wischen nach links/rechts wechselt zwischen Kalender, Einkauf und Solar
+/* ============ Kameras (eigener Reiter) ============
+   Die Livebilder kommen vom eigenen Kameraserver (kamera/einrichten.sh): er holt sie über
+   eine sichere VPN-Verbindung von der FRITZ!Box. Seine Adresse enthält einen geheimen Teil
+   und liegt deshalb nur auf diesem Handy (localStorage „frahm-cam“), nie im Code oder in der Datenbank. */
+const TAPO_APP='https://apps.apple.com/de/app/tp-link-tapo/id1472718009';
+S.cams=null;S.camErr='';S.camAt=0;S.camPic=Date.now();
+function camBase(){return lsGet('frahm-cam')||''}
+function camNorm(v){v=(v||'').trim();if(!/^https:\/\/[^\s/]+\/\S+/.test(v))return '';return v.replace(/[?#].*$/,'').replace(/\/*$/,'/')}
+async function camFetch(base){const r=await fetch(base+'kameras.json',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();return Array.isArray(j.kameras)?j.kameras:[]}
+async function camLoad(force){
+  const b=camBase();if(!b){S.cams=null;return}
+  if(S.camBusy||(!force&&S.cams&&Date.now()-S.camAt<60000))return;
+  S.camBusy=true;
+  try{S.cams=await camFetch(b);S.camErr='';S.camAt=Date.now()}
+  catch(e){S.camErr='Der Kameraserver antwortet gerade nicht.'}
+  S.camBusy=false;renderCam();if(S.tab==='cam')renderHead();
+}
+// Beim Öffnen des Reiters: Liste und Standbilder auffrischen (höchstens alle 30 Sekunden)
+function camShow(){if(Date.now()-S.camPic>30000)S.camPic=Date.now();renderCam();camLoad()}
+function camSrc(c,what){return camBase()+(what==='live'?'stream.html?background=false&src=':'api/frame.jpeg?t='+S.camPic+'&src=')+encodeURIComponent(c.name)}
+function renderCam(peek){
+  const el=$('#v-cam');if(!el)return;const b=camBase();
+  const tapoBtn=cls=>'<a class="btn'+(cls||' ghost')+'" href="'+TAPO_APP+'" target="_blank" rel="noopener">Tapo-App öffnen</a>';
+  if(!b){el.innerHTML='<div class="sv"><div class="card sv-empty">'+tile(I.cam,'#3E7BFA')+'<b>Kameras verbinden</b><p>Trag die Adresse eures Kameraservers ein, dann siehst du hier die Livebilder eurer Tapo-Kameras.</p><div class="btns"><button class="btn" id="camConn">Verbinden</button>'+tapoBtn()+'</div></div></div>';const k=$('#camConn');if(k)k.onclick=openCamSheet;return}
+  if(!S.cams){
+    el.innerHTML='<div class="sv"><div class="card sv-empty">'+tile(I.cam,'#3E7BFA')+(S.camErr?'<b>Keine Verbindung</b><p>'+esc(S.camErr)+' Ist der Server an und die FRITZ!Box online?</p><div class="btns"><button class="btn" id="camRe">Nochmal versuchen</button>'+tapoBtn()+'</div>':'<b>Verbinde …</b><p>Die Kameras werden geladen.</p>')+'</div></div>';
+    const r=$('#camRe');if(r)r.onclick=()=>{S.camErr='';renderCam();camLoad(true)};
+    if(!peek&&!S.camErr)camLoad();return}
+  if(!S.cams.length){el.innerHTML='<div class="sv"><div class="card sv-empty">'+tile(I.cam,'#3E7BFA')+'<b>Noch keine Kameras</b><p>Auf dem Kameraserver „frahm-kamera“ starten und Kameras hinzufügen.</p><div class="btns">'+tapoBtn()+'</div></div></div>';return}
+  let h='<div class="sv">'+(S.camErr?'<div class="note">'+esc(S.camErr)+'</div>':'')+'<div class="cams">';
+  S.cams.forEach((c,i)=>{
+    const pic=c.live&&!c.akku; // Akku-Kameras nicht für jedes Vorschaubild aufwecken
+    const sub=c.live?(c.akku?'Akku · antippen für Livebild':'Antippen für Livebild'):'Nur in der Tapo-App';
+    const inner='<span class="cam-img">'+I.cam+(pic?'<img src="'+esc(camSrc(c))+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'err\')">':'')+'<i class="cam-tag'+(c.live?'':' off')+'">'+(c.live?'LIVE':'TAPO-APP')+'</i></span><span class="cam-bd"><span><b>'+esc(c.name)+'</b><small>'+sub+'</small></span>'+I.right+'</span>';
+    h+=c.live?'<button class="card cam" data-cam="'+i+'">'+inner+'</button>':'<a class="card cam" href="'+TAPO_APP+'" target="_blank" rel="noopener">'+inner+'</a>';
+  });
+  h+='</div><div class="cam-foot"><button class="btn ghost" id="camRe">Auffrischen</button>'+tapoBtn()+'</div></div>';
+  el.innerHTML=h;
+  el.querySelectorAll('[data-cam]').forEach(x=>x.onclick=()=>camOpen(S.cams[+x.dataset.cam]));
+  $('#camRe').onclick=()=>{S.camPic=Date.now();renderCam();camLoad(true)};
+}
+// Livebild bildschirmfüllend; beim Schließen wird der Stream beendet
+function camOpen(c){
+  if(!c)return;camClose();haptic(5);
+  const v=document.createElement('div');v.className='camview';v.id='camView';v.setAttribute('role','dialog');v.setAttribute('aria-label','Livebild '+c.name);
+  v.innerHTML='<div class="camview-head"><b>'+esc(c.name)+'</b><button id="camX" aria-label="Schließen">'+I.x+'</button></div><iframe src="'+esc(camSrc(c,'live'))+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Livebild '+esc(c.name)+'"></iframe><div class="camview-foot"><a class="btn" href="'+TAPO_APP+'" target="_blank" rel="noopener">In der Tapo-App öffnen</a></div>';
+  document.body.appendChild(v);document.body.style.overflow='hidden';$('#camX').onclick=camClose;
+}
+function camClose(){const v=$('#camView');if(v){v.remove();document.body.style.overflow=''}}
+function openCamSheet(){
+  openSheet('<h2>Kameras verbinden</h2><p class="sub">Die Adresse zeigt der Kameraserver am Ende der Einrichtung an (oder dort mit „frahm-kamera“ → 3). Sie bleibt nur auf diesem Handy gespeichert.</p>'+
+    '<form class="form" id="camForm" autocomplete="off"><label class="f">Adresse des Kameraservers<input id="camIn" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…sslip.io/…/" value="'+esc(camBase())+'" required></label>'+
+    '<div class="btns"><button class="btn" type="submit" id="camSave">Verbinden</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>','Kameras');
+  $('#camForm').onsubmit=async ev=>{
+    ev.preventDefault();const b=camNorm($('#camIn').value),btn=$('#camSave');
+    if(!b){toast('Bitte die ganze Adresse mit https:// eintragen');return}
+    btn.disabled=true;btn.textContent='Prüfe …';
+    try{const cams=await camFetch(b);lsSet('frahm-cam',b);S.cams=cams;S.camErr='';S.camAt=Date.now();S.camPic=Date.now();closeSheet();renderCam();renderSettings();if(S.tab==='cam')renderHead();toast(cams.length?'Verbunden · '+cams.length+(cams.length===1?' Kamera':' Kameras'):'Verbunden')}
+    catch(e){btn.disabled=false;btn.textContent='Verbinden';toast('Der Server antwortet nicht. Adresse prüfen?')}
+  };
+}
+function camDisconnect(){try{localStorage.removeItem('frahm-cam')}catch(e){}S.cams=null;S.camErr='';renderCam();renderSettings();toast('Kameras auf diesem Handy getrennt')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='cam')camShow()});
+// Wischen nach links/rechts wechselt zwischen Kalender, Einkauf, Solar und Kameras
 swipeable($('main'),{skip:e=>S.setOpen||$('#scrim')||e.target.closest('.month,input,textarea,select,.sv-cw,.sv-rng'),el:()=>$('#v-'+S.tab),can:d=>!!TABS[TABS.indexOf(S.tab)+d],w:()=>$('.app').clientWidth,
   // Der Nachbarbereich liegt beim Wischen schon daneben, genau an der Stelle, an der er danach steht
-  peek:d=>{const n=TABS[TABS.indexOf(S.tab)+d],e=$('#v-'+n);if(n==='solar')renderSolar(true);e.hidden=false;e.style.cssText='position:absolute;left:0;right:0;top:'+Math.max(0,window.scrollY)+'px;height:'+innerHeight+'px;overflow:hidden;margin:0 -20px;padding:0 20px;pointer-events:none';return e},
+  peek:d=>{const n=TABS[TABS.indexOf(S.tab)+d],e=$('#v-'+n);if(n==='solar')renderSolar(true);if(n==='cam')renderCam(true);e.hidden=false;e.style.cssText='position:absolute;left:0;right:0;top:'+Math.max(0,window.scrollY)+'px;height:'+innerHeight+'px;overflow:hidden;margin:0 -20px;padding:0 20px;pointer-events:none';return e},
   unpeek:e=>{e.style.cssText='';e.hidden=e.id!=='v-'+S.tab},
   go:d=>setTab(TABS[TABS.indexOf(S.tab)+d],true)});
 
@@ -1685,7 +1783,7 @@ function closeSheet(now){
   if(now){$('#sheetHost').innerHTML='';return}
   s.classList.add('out');setTimeout(()=>{if(s.isConnected)s.remove()},210);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#scrim'))closeSheet();else if(S.setOpen)closeSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#camView'))camClose();else if($('#scrim'))closeSheet();else if(S.setOpen)closeSettings()}});
 /* Erst tippen = scharf schalten, zweites Tippen = ausführen */
 function arm(btn,label,fn){btn.onclick=()=>{if(!btn.classList.contains('armed')){const old=btn.innerHTML;btn.classList.add('armed');btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.classList.contains('armed')){btn.classList.remove('armed');btn.innerHTML=old}},3500);return}fn()}}
 
@@ -2019,8 +2117,11 @@ function renderSettings(){
   h+='<p class="sgroup">Solaranlage</p><div class="rows"><div class="opt">'+tile(I.sun,'#E08E0B','s')+'<div class="lab"><b>iSolarCloud</b><small>'+solarStatus()+'</small></div><button class="btn'+(S.solarZ?' ghost':'')+' sm" id="solSet"'+(S.canWrite?'':' disabled')+'>'+(S.solarZ?'Ändern':'Verbinden')+'</button></div>'+
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
      '</div><p class="foot">Eigener Bereich „Solar“ unten im Menü. Neue Werte etwa alle 5 Minuten.</p>';
+  h+='<p class="sgroup">Kameras</p><div class="rows"><div class="opt">'+tile(I.cam,'#3E7BFA','s')+'<div class="lab"><b>Kameraserver</b><small>'+(camBase()?'Verbunden'+(S.cams?' · '+S.cams.length+(S.cams.length===1?' Kamera':' Kameras'):''):'Nicht verbunden')+'</small></div><button class="btn'+(camBase()?' ghost':'')+' sm" id="camSet">'+(camBase()?'Ändern':'Verbinden')+'</button></div>'+
+     (camBase()?'<div class="opt"><div class="lab"><b>Trennen</b><small>Adresse von diesem Handy löschen</small></div><button class="btn ghost sm" id="camOff">Trennen</button></div>':'')+
+     '</div><p class="foot">Eigener Bereich „Kameras“ unten im Menü. Gilt nur für dieses Handy.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 20 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 21 · Kalender, Einkauf, Solar & Kameras</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
@@ -2040,6 +2141,8 @@ function renderSettings(){
   const ps=$('#pushSetup');if(ps)ps.onclick=pushSetup;
   const sb=$('#solSet');if(sb)sb.onclick=openSolarSheet;
   const so=$('#solOff');if(so)so.onclick=solarDisconnect;
+  const cs=$('#camSet');if(cs)cs.onclick=openCamSheet;
+  const co=$('#camOff');if(co)co.onclick=camDisconnect;
 }
 
 /* ============ Push ============ */
