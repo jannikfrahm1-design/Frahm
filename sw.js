@@ -1,7 +1,7 @@
 // Hält die App-Hülle auf dem Handy bereit, damit sie auch ohne oder mit schlechtem Netz startet.
 // Die Daten selbst kommen live aus Firebase und werden dort zwischengespeichert.
 // Bei jeder neuen Version der App den Cache-Namen hochzählen.
-const CACHE='frahm-v29';
+const CACHE='frahm-v30';
 const PAGE='index.html';
 const VENDOR=['firebase-app-compat-10.12.2.js','firebase-firestore-compat-10.12.2.js',
   'inter-400-latin.woff2','inter-500-latin.woff2','inter-600-latin.woff2','inter-700-latin.woff2',
