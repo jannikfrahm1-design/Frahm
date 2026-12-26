@@ -240,6 +240,17 @@ function wants(s, it) {
 }
 
 /* ---------- Senden ---------- */
+// Bei kurzen Störungen (kein Netz, Dienst überlastet) bis zu zwei weitere Versuche; ein abgelaufenes Abo meldet sofort einen Fehler.
+async function deliver(s, payload) {
+  for (let n = 0; ; n++) {
+    try { return await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 4 * 3600, timeout: 15000 }); }
+    catch (err) {
+      const brief = !err.statusCode || err.statusCode === 429 || err.statusCode >= 500;
+      if (!brief || n >= 2) throw err;
+      await new Promise(r => setTimeout(r, 2000 * (n + 1)));
+    }
+  }
+}
 async function tick() {
   now = process.env.NOW ? new Date(process.env.NOW) : new Date();
   today = parse(key(now)); tomorrow = addDays(today, 1); T = key(today);
@@ -250,13 +261,15 @@ async function tick() {
   for (const it of items) {
     const targets = subs.filter(s => s.endpoint && (!it.to || !s.name || s.name === it.to) && (!it.not || s.name !== it.not) && wants(s, it));
     if (!targets.length || sent.has(it.id)) continue;
-    if (it.check && await it.check()) { sent.add(it.id); continue; } // schon abgehakt
+    // Klappt das Eintragen ins Protokoll nicht, bleibt die Nachricht offen und kommt in der nächsten Minute noch einmal dran.
+    let mine;
+    try { mine = await claim(it.id, T); } catch (err) { console.log(`Später nochmal: ${it.title}: ${err.message}`); continue; }
     sent.add(it.id);
-    if (!(await claim(it.id, T))) continue; // schon geschickt
+    if (!mine) continue; // schon geschickt
     const payload = JSON.stringify({ title: it.title, body: it.body, tag: it.id, url: APP_URL });
     for (const s of targets) {
       if (DRY) { console.log(`[DRY] an ${s.name || '?'}: ${it.title} – ${it.body}`); continue; }
-      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 4 * 3600 }); console.log(`gesendet an ${s.name || '?'}: ${it.title}`); }
+      try { await deliver(s, payload); console.log(`gesendet an ${s.name || '?'}: ${it.title}`); }
       catch (err) {
         if (err.statusCode === 404 || err.statusCode === 410) { console.log(`Abo von ${s.name || '?'} abgelaufen, entfernt`); await del(`push/${s.id}`); }
         else console.log(`Fehler bei ${s.name || '?'}: ${err.statusCode || ''} ${err.body || err.message}`);

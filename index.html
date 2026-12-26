@@ -27,10 +27,24 @@ window.frahmLook=function(u){
 };
 try{frahmLook(JSON.parse(localStorage.getItem('frahm-look')||'{}'))}catch(e){frahmLook({})}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="preload" href="vendor/fraunces-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/inter-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* ============ Schriften (liegen in vendor/, damit sie auch offline da sind) ============ */
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fraunces-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fraunces-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fraunces-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fraunces-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fraunces-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fraunces-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/inter-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/inter-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/inter-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/inter-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/inter-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/inter-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/inter-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/inter-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ============ Gestaltung ============
    Ruhige, warme Papier-Optik bei Tag, tiefes Anthrazit bei Nacht.
    Schrift: Fraunces für Überschriften und Zahlen, Inter für alles andere. */
@@ -99,7 +113,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:disabled{cursor:default;opacity:.45}
 input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:none}
+[data-keys] :focus-visible{outline:2px solid var(--accent);outline-offset:2px} /* Rahmen nur, wenn wirklich eine Tastatur benutzt wird */
 .app{max-width:620px;margin:0 auto;padding:0 20px calc(120px + var(--sb))}
 
 /* ---------- Kopf ---------- */
@@ -281,7 +296,6 @@ a{color:inherit}
 .xbtn.armed{background:var(--danger);color:#fff}
 .textbtn{display:block;margin:14px auto 0;font-size:.86rem;font-weight:600;color:var(--ink-2);padding:10px 16px;border-radius:999px}
 .textbtn.armed{background:var(--danger);color:#fff}
-.again{display:flex;flex-wrap:wrap;gap:8px}
 
 /* ---------- Leiste unten ---------- */
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:0 16px calc(var(--sb) + 14px);pointer-events:none}
@@ -371,7 +385,6 @@ a{color:inherit}
 /* ---------- Hinweis ---------- */
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 92px);transform:translateX(-50%);z-index:70;background:var(--primary);color:var(--primary-ink);padding:12px 20px;border-radius:999px;font-size:.9rem;font-weight:600;box-shadow:var(--shadow-3);animation:pop .3s var(--ease);max-width:calc(100% - 40px);text-align:center}
 
-.view{animation:fade .3s var(--ease)}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -391,8 +404,7 @@ a{color:inherit}
 .sv-ring .val{font-family:var(--serif);font-size:38px;font-weight:500;fill:var(--ink);letter-spacing:-.02em}
 .sv-ring .unit{font-size:13px;fill:var(--ink-2);font-weight:600}
 .sv-ring .lbl{font-size:11.5px;fill:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.sv-rays{transform-origin:120px 120px;animation:svspin 40s linear infinite}
-@keyframes svspin{to{transform:rotate(360deg)}}
+.sv-rays{transform-origin:120px 120px}
 .sv-live{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;color:var(--ink-2);font-weight:500;margin-top:6px}
 .sv-live i{width:8px;height:8px;border-radius:50%;background:var(--batt);box-shadow:0 0 0 0 rgba(34,160,107,.5);animation:svpulse 2s infinite}
 .sv-live.old i{background:var(--ink-4);animation:none}
@@ -417,12 +429,6 @@ a{color:inherit}
 .sv-legend span{white-space:nowrap}
 .sv-hint{font-size:.7rem;color:var(--ink-3);margin:4px 0 0}
 .sv-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.sv-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.sv-tile{background:var(--surface);border-radius:var(--r-m);padding:14px;box-shadow:var(--shadow-1),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
-.sv-tile .k{display:flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.sv-tile .k i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.sv-tile b{font-family:var(--serif);font-weight:500;font-size:1.45rem;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.sv-tile small{font-size:.74rem;color:var(--ink-2)}
 .sv-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
 .sv-bar i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width 1s var(--ease)}
 .sv-batt{display:flex;align-items:center;gap:16px}
@@ -494,7 +500,7 @@ body{font-feature-settings:'cv11','ss01'}
 ::selection{background:var(--accent-soft)}
 /* Reiterwechsel weich einblenden */
 /* Karten: feine Lichtkante im Dunkeln */
-[data-theme="dark"] .card,[data-theme="dark"] .gl,[data-theme="dark"] .it,[data-theme="dark"] .rows,[data-theme="dark"] .sv-tile{background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 46%)}
+[data-theme="dark"] .card,[data-theme="dark"] .gl,[data-theme="dark"] .it,[data-theme="dark"] .rows{background-image:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0) 46%)}
 @media (hover:hover){
   .it:hover,.gl:hover,.brow:hover,.srow:hover{background-color:var(--surface-2)}
   .ib:hover,.tab:not([aria-current="page"]):hover{color:var(--ink);background:var(--surface-2)}
@@ -519,7 +525,6 @@ body{font-feature-settings:'cv11','ss01'}
 .day.today.hol .n{color:var(--accent)}
 .it.hol{cursor:default}
 .it.hol .ic{color:var(--hol)}
-.holtag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hol);background:var(--hol-soft);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
 .mlegend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:.7rem;color:var(--ink-3);padding:8px 6px 2px}
 .mlegend span{display:inline-flex;align-items:center;gap:5px}
 .mlegend i{width:6px;height:6px;border-radius:50%;background:var(--c)}
@@ -582,7 +587,6 @@ body{font-feature-settings:'cv11','ss01'}
 .sv-sun{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sv-sun span{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;color:var(--ink-2);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:5px 10px;font-variant-numeric:tabular-nums}
 .sv-sun svg{width:14px;height:14px;color:var(--sun)}
-.sv-dayarc{display:block;width:100%;max-width:300px;height:auto;margin:10px auto 0;overflow:visible}
 .sv-mon{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .sv-mon div{background:var(--surface-2);border-radius:14px;padding:10px 10px 11px;min-width:0}
 .sv-mon b{display:block;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -771,7 +775,7 @@ b,h2,h3,span,small{overflow-wrap:break-word}
 .sv-rstats div+div,.sv-periods div+div,.sv-mon div+div{border-left:1px solid var(--line-2)}
 .sv-rstats b,.sv-periods b,.sv-mon b{font-size:min(1rem,3.7vw);white-space:nowrap;letter-spacing:-.01em}
 .sv-rstats small,.sv-periods small,.sv-mon small{white-space:normal;overflow:visible;font-size:.73rem;line-height:1.3;color:var(--ink-2);margin-top:2px}
-.sv-donuts,.sv-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sv-donuts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .sv-donut .lg{flex-direction:column;align-items:center;gap:4px;font-size:.78rem}
 .sv-donut b{font-size:.92rem}.sv-donut .sm{fill:var(--ink-2)}
 .sv-cmp .row{grid-template-columns:86px minmax(0,1fr) 62px;font-size:.82rem}
@@ -786,6 +790,26 @@ b,h2,h3,span,small{overflow-wrap:break-word}
 .pair .k,.next .k{font-size:min(.68rem,3vw);letter-spacing:.06em}
 .sv-sub b{font-size:min(1.08rem,4.3vw);white-space:nowrap}
 .top-row>div:first-child{min-width:0}.eyebrow{font-size:min(.72rem,3.1vw)}
+/* ============ Version 24 ============ */
+/* Heute + Feiertag + gewählt: die Zahl muss auf dem gefüllten Kreis lesbar bleiben */
+.day[aria-pressed="true"] .n,.day.hol[aria-pressed="true"] .n{color:var(--primary-ink)}
+.day.today[aria-pressed="true"] .n,.day.today.hol[aria-pressed="true"] .n{color:var(--accent-ink)}
+.fab.off{visibility:hidden}
+.sheet:focus{outline:none}
+.sheet{max-height:calc(100dvh - var(--st) - 24px)}
+#tMonth{margin:0 0 14px}
+.srow .t{text-align:left}
+#solarCard{cursor:pointer}
+/* Lesbarkeit: hellste Schriftstufe nur noch für Schmuck, nicht für Text */
+.grid .wd.we,.mweek .pk .none,.ver{color:var(--ink-3)}
+.day.out{color:color-mix(in srgb,var(--ink-3) 62%,var(--surface))}
+/* Countdown ruhiger und flacher, damit der Monat schneller zu sehen ist */
+.cdc{padding:11px 16px;gap:14px;margin-bottom:10px}
+.cdc .cdn{min-width:50px}
+.cdc .cdn b{font-size:1.95rem}
+.cdc .cdn small{font-size:.64rem;margin-top:2px}
+.cdc .t{gap:1px}
+.cdc .t b{font-size:1.08rem}
 @media (max-width:400px){[data-size="xl"] .pair{grid-template-columns:minmax(0,1fr)}[data-size="xl"] .title{font-size:1.9rem}}
 @media (max-width:350px){.ringd{display:none}.opt .seg button{white-space:normal}}
 @media (max-width:370px){.dock{padding-left:10px;padding-right:10px}.opt .seg button{padding:9px 2px;font-size:.78rem}.chip{padding:9px 11px}}
@@ -802,8 +826,9 @@ b,h2,h3,span,small{overflow-wrap:break-word}
   .glance{gap:7px}.gl{padding:10px}
 }
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- defer: die Oberfläche steht schon, während Firebase noch lädt -->
+<script defer src="vendor/firebase-app-compat-10.12.2.js"></script>
+<script defer src="vendor/firebase-firestore-compat-10.12.2.js"></script>
 </head>
 <body>
 
@@ -878,8 +903,17 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 const S={tab:'kal',calTab:'termine',calMonth:null,calSel:'',agDays:60,agObs:null,
   events:[],evRaw:[],bdays:[],bdaysLoaded:false,muell:null,shop:[],
-  db:null,canWrite:null,loading:true,readOnlyReason:'',push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,solarPreise:null,svRange:(v=>v==null||v==='day'||!+v?'day':+v)(localStorage.getItem('frahm-svrange')),svScrub:false,svMeta:null,
+  db:null,canWrite:null,loading:true,readOnlyReason:'',netNote:'',muellLoaded:false,evLoaded:false,push:'off',pushCfg:null,setOpen:false,solar:null,solarZ:null,solarTag:null,solarTage:null,solarPreise:null,svRange:(v=>v==null||v==='day'||!+v?'day':+v)(lsGet('frahm-svrange')),svScrub:false,svMeta:null,
   name:lsGet('frahm-name')||''};
+
+/* ============ Anzeige ============
+   put() schreibt nur, wenn sich wirklich etwas geändert hat. So flackert nichts, laufende Bewegungen
+   und Fingertipps bleiben ungestört und das Handy hat weniger zu tun. */
+const SHOWN=new WeakMap();
+function put(el,html){if(!el||SHOWN.get(el)===html)return false;SHOWN.set(el,html);el.innerHTML=html;return true}
+/* Mehrere Datenmeldungen kurz hintereinander (z. B. beim Start) ergeben nur einen Aufbau */
+const DUE=new Map();
+function soon(fn){if(!DUE.has(fn))DUE.set(fn,setTimeout(()=>{DUE.delete(fn);fn()},16))}
 
 /* ============ Datum ============ */
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -1017,7 +1051,7 @@ let FERIEN=FERIEN_FIX.slice();
   setTimeout(()=>{fetch('https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-SH&languageIsoCode=DE&validFrom='+(y+2)+'-01-01&validTo='+(y+4)+'-12-31',{headers:{accept:'application/json'}})
     .then(r=>r.ok?r.json():null).then(j=>{if(!Array.isArray(j))return;
       const list=j.map(x=>[x.startDate,x.endDate,((x.name||[]).find(n=>n.language==='DE')||(x.name||[])[0]||{}).text||'Schulferien']).filter(f=>f[0]&&f[1]).sort((a,b)=>a[0].localeCompare(b[0]));
-      lsSet('frahm-ferien',JSON.stringify({at:Date.now(),list}));add(list);if(S.calTab==='termine'&&S.tab==='kal')renderCal()}).catch(()=>{})},4000);
+      lsSet('frahm-ferien',JSON.stringify({at:Date.now(),list}));add(list);forgetDays();if(S.calTab==='termine'&&S.tab==='kal')renderCal()}).catch(()=>{})},4000);
 })();
 function ferienOn(k){return FERIEN.find(f=>f[0]<=k&&k<=f[1])||null}
 function ferRange(f){const a=parse(f[0]),b=parse(f[1]),m=d=>d.getDate()+'. '+MO[d.getMonth()].slice(0,3)+(MO[d.getMonth()].length>3?'.':'');return f[0]===f[1]?m(a):m(a)+' – '+m(b)+' · '+(diffDays(a,b)+1)+' Tage'}
@@ -1080,8 +1114,16 @@ function evColor(e){return e.persons&&e.persons.length===1?personColor(e.persons
 function evTimeTxt(e){return e.time?(e.endTime?e.time+' – '+e.endTime:e.time)+' Uhr':''}
 function remindOf(e){return Array.isArray(e.remind)?e.remind:REMIND_DEFAULT}
 function remindLabel(e){const r=remindOf(e);return r.length?REMIND_OPTS.filter(o=>r.includes(o[0])).map(o=>o[1]).join(', ')+' vorher':'Keine Erinnerung'}
+/* Alle Einträge eines Tages. Das Ergebnis bleibt gemerkt, bis sich Daten ändern (forgetDays); bitte nicht verändern, nur lesen. */
+const DAYS=new Map();
+function forgetDays(){DAYS.clear()}
 function itemsOn(d){
-  const k=key(d),out=[],hn=holidayOn(d);
+  const k=key(d);let v=DAYS.get(k);
+  if(!v){v=itemsOf(d,k);DAYS.set(k,v)}
+  return v;
+}
+function itemsOf(d,k){
+  const out=[],hn=holidayOn(d);
   if(hn)out.push({kind:'hol',name:hn,time:''});
   const fe=ferienOn(k);if(fe)out.push({kind:'fer',f:fe,k,time:''});
   S.events.filter(e=>evOn(e,k)).forEach(e=>out.push({kind:'ev',e,k,time:k===e.date?e.time||'':''}));
@@ -1108,14 +1150,24 @@ function itemRow(it){
   if(it.kind==='bd'){const w=bdWed(it.b);return row('button',' data-bd="'+esc(it.b.id)+'"',w?I.heart:I.cake,'var(--gold)',w?(it.age>0?it.age+'. Hochzeitstag':'Hochzeitstag'):(it.age>0?'Wird '+it.age+' Jahre alt':'Geburtstag'),esc(it.b.name)+(w?'':' hat Geburtstag'))}
   return row('button',' data-muell="1"',binSvg(it.bin.c),it.bin.c,binWhen(it.d),it.bin.n+' <span style="font-weight:500;color:var(--ink-2)">· '+it.bin.sub+'</span>');
 }
-function bindItems(el){
-  el.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openEventDetail(b.dataset.ev));
-  el.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>openBdaySheet(b.dataset.bd));
-  el.querySelectorAll('[data-muell]').forEach(b=>b.onclick=()=>{closeSheet(true);setTab('kal');S.calTab='muell';renderCal();window.scrollTo({top:0,behavior:'smooth'})});
-}
+/* Ein Zuhörer für alle Einträge, egal in welcher Liste sie stehen */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ev],[data-bd],[data-muell],[data-go]');if(!b)return;
+  const d=b.dataset,cal=t=>{S.calTab=t;renderCal()};
+  if(d.ev)openEventDetail(d.ev);
+  else if(d.bd)openBdaySheet(d.bd);
+  else if(d.muell){closeSheet(true);setTab('kal');cal('muell');window.scrollTo({top:0,behavior:calm()?'auto':'smooth'})}
+  else if(d.go.startsWith('ev:'))openEventDetail(d.go.slice(3));
+  else cal(d.go==='muell'?'muell':'geburtstage');
+});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#addEv'))openEventSheet(null,S.calSel);
+  else if(e.target.closest('#mEdit'))openMuellSheet();
+  else if(e.target.closest('#solarCard'))setTab('solar');
+});
 function statusNote(){
   if(S.loading)return '<div class="note">Verbinde mit dem Familienspeicher …</div>';
-  if(S.readOnlyReason)return '<div class="note">'+esc(S.readOnlyReason)+'</div>';
+  if(S.readOnlyReason||S.netNote)return '<div class="note">'+esc(S.readOnlyReason||S.netNote)+'</div>';
   return '';
 }
 
@@ -1125,7 +1177,8 @@ function calm(){return S.look&&S.look.motion==='reduce'||(window.matchMedia&&mat
 function setTab(t,from){ // from: schon hereingewischt, dann ohne eigene Bewegung
   const old=S.tab,dir=TABS.indexOf(t)-TABS.indexOf(old);
   if(old!==t){S.tab=t;window.scrollTo(0,0)}
-  $('#v-kal').hidden=t!=='kal';$('#v-shop').hidden=t!=='shop';$('#v-solar').hidden=t!=='solar';$('#fab').hidden=t==='solar';
+  $('#v-kal').hidden=t!=='kal';$('#v-shop').hidden=t!=='shop';$('#v-solar').hidden=t!=='solar';
+  $('#fab').classList.toggle('off',t==='solar'); // Platz bleibt frei, damit die Leiste beim Wechseln nicht springt
   if(t==='solar')renderSolar();
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t?'page':'false'));
   $('#dockPill').style.transform='translateX('+TABS.indexOf(t)*100+'%)';
@@ -1217,7 +1270,7 @@ function svFlowSvg(s){
   const f=svFlows(s),hasB=s.soc!=null,on=w=>w!=null&&w>=20;
   const N={sun:[170,72],home:[300,180],grid:[40,180],batt:[170,262]};
   const node=(k,c,icon,val,lbl)=>{const [x,y]=N[k],an=k==='home'?'end':k==='grid'?'start':'middle',tx=k==='home'?x+30:k==='grid'?x-30:x;return '<g><circle class="nd" cx="'+x+'" cy="'+y+'" r="27" stroke="'+c+'"/><g transform="translate('+(x-11)+' '+(y-11)+')" fill="none" stroke="'+c+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+icon+'</g>'+
-    '<text class="nv" x="'+tx+'" y="'+(k==='sun'?y-36:y+44)+'" text-anchor="'+an+'">'+val+'</text><text class="nl" x="'+tx+'" y="'+(k==='sun'?y-50:y+58)+'" text-anchor="'+an+'">'+lbl+'</text></g>'};
+    '<text class="nv" x="'+tx+'" y="'+(k==='sun'?y-36:y+44)+'" text-anchor="'+an+'">'+val+'</text><text class="nl" x="'+tx+'" y="'+(k==='sun'?y-53:y+58)+'" text-anchor="'+an+'">'+lbl+'</text></g>'};
   const path=(a,b,bend)=>{const [x1,y1]=N[a],[x2,y2]=N[b],mx=(x1+x2)/2+(bend||0),my=(y1+y2)/2-(bend?0:0);return 'M'+x1+' '+y1+' Q'+mx+' '+((y1+y2)/2+(bend?20:0))+' '+x2+' '+y2};
   const line=(a,b,w,c,rev,bend)=>{const d=path(a,b,bend);return '<path class="ln" d="'+d+'"/>'+(on(w)?'<path class="on'+(rev?' rev':'')+'" d="'+d+'" stroke="'+c+'" style="animation-duration:'+Math.max(.35,1.4-Math.min(1,w/5000))+'s"/>':'')};
   const ic={sun:'<circle cx="11" cy="11" r="4"/><path d="M11 1.5v2.5M11 18v2.5M1.5 11H4M18 11h2.5M4.3 4.3l1.8 1.8M15.9 15.9l1.8 1.8M4.3 17.7l1.8-1.8M15.9 6.1l1.8-1.8"/>',
@@ -1304,7 +1357,7 @@ function svSmooth(P){ // weiche Kurve (monoton, schießt nicht über)
 }
 function svHM(t){t=Math.round(t);return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
 function svWin(pts,range){
-  const n=new Date(),nt=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,P=(pts||[]).filter(p=>p&&p.t!=null).sort((a,b)=>a.t-b.t);
+  const n=new Date(),nt=n.getHours()*60+n.getMinutes(),P=(pts||[]).filter(p=>p&&p.t!=null).sort((a,b)=>a.t-b.t);
   let t0,t1;
   if(range==='day'){t0=Math.min(360,P.length?P[0].t:360);t1=Math.max(1260,P.length?P[P.length-1].t:1260,nt)}else{t1=Math.max(nt,P.length?P[P.length-1].t:0);t0=t1-range}
   const inW=P.filter(p=>p.t>=t0&&p.t<=t1),before=P.filter(p=>p.t<t0).pop();
@@ -1382,7 +1435,6 @@ function svDays(days){
   const sum=list.reduce((a,x)=>a+(x.pv||0),0);
   return {svg:h+'</svg>',sum,n:list.filter(x=>x.pv).length};
 }
-function svTile(c,k,b,sm,pct){return '<div class="sv-tile" style="--c:'+c+'"><span class="k"><i></i>'+k+'</span><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+(pct!=null?'<div class="sv-bar"><i style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>':'')+'</div>'}
 function svEur(v){if(v==null||!isFinite(v))return '–';const d=Math.abs(v)>=1000?0:2;return v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d})+' €'}
 function svPrices(){const p=S.solarPreise||{};return {P:+p.price>0?+p.price:0.35,F:+p.feed>=0&&p.feed!=null&&p.feed!==''?+p.feed:0.08}}
 function svSave(d){ // Ersparnis eines Tages in Euro: selbst genutzter Solarstrom spart den Strompreis, eingespeister bringt die Vergütung
@@ -1422,7 +1474,7 @@ function openSolarPrices(){
   $('#svPForm').onsubmit=async ev=>{ev.preventDefault();if(!S.db)return;
     const n=id=>parseFloat($('#'+id).value.replace(',','.'));const p=n('svP'),f=n('svF');
     if(!(p>0&&p<200)||!(f>=0&&f<200)){toast('Bitte Cent-Beträge eingeben, z. B. 35');return}
-    try{await S.db.collection('config').doc('solarPreise').set({price:p/100,feed:f/100,at:Date.now(),by:S.name||''});closeSheet();toast('Preise gespeichert')}catch(e){handleWriteError(e)}};
+    try{await commit(S.db.collection('config').doc('solarPreise').set({price:p/100,feed:f/100,at:Date.now(),by:S.name||''}));closeSheet();toast('Preise gespeichert')}catch(e){handleWriteError(e)}};
 }
 function svEco(s){
   const kwh=(s.today||0)/1000,co2=kwh*0.38,tot=s.total!=null?s.total/1000*0.38:null;
@@ -1446,8 +1498,8 @@ function svRecords(s,pts){
 function renderSolar(force){
   const el=$('#v-solar');if(!el||(S.tab!=='solar'&&force!==true))return;
   const s=S.solar;
-  if(!S.solarZ){el.innerHTML='<div class="sv"><div class="card sv-empty">'+tile(I.sun,'#E08E0B')+'<b>Solaranlage verbinden</b><p>Verbinde deine iSolarCloud, dann siehst du hier live, was deine Anlage erzeugt.</p><button class="btn" id="svConn"'+(S.canWrite?'':' disabled')+'>Verbinden</button></div></div>';const b=$('#svConn');if(b)b.onclick=openSolarSheet;return}
-  if(!s||!s.at){el.innerHTML='<div class="sv"><div class="card sv-empty">'+tile(I.sun,'#E08E0B')+'<b>'+(s&&s.ok===false?'Noch keine Werte':'Gleich geht es los')+'</b><p>'+(s&&s.ok===false?'iSolarCloud meldet: '+esc(s.msg||'unbekannter Fehler')+'.<br>Unter Einstellungen > Solaranlage kannst du die Angaben ändern.':'Die ersten Werte kommen in ein paar Minuten. Die Seite aktualisiert sich von selbst.')+'</p>'+(s&&s.ok===false?'<button class="btn ghost" id="svConn">Angaben ändern</button>':'')+'</div></div>';const b=$('#svConn');if(b)b.onclick=openSolarSheet;return}
+  if(!S.solarZ){put(el,'<div class="sv"><div class="card sv-empty">'+tile(I.sun,'#E08E0B')+'<b>Solaranlage verbinden</b><p>Verbinde deine iSolarCloud, dann siehst du hier live, was deine Anlage erzeugt.</p><button class="btn" id="svConn"'+(S.canWrite?'':' disabled')+'>Verbinden</button></div></div>');const b=$('#svConn');if(b)b.onclick=openSolarSheet;return}
+  if(!s||!s.at){put(el,'<div class="sv"><div class="card sv-empty">'+tile(I.sun,'#E08E0B')+'<b>'+(s&&s.ok===false?'Noch keine Werte':'Gleich geht es los')+'</b><p>'+(s&&s.ok===false?'iSolarCloud meldet: '+esc(s.msg||'unbekannter Fehler')+'.<br>Unter Einstellungen > Solaranlage kannst du die Angaben ändern.':'Die ersten Werte kommen in ein paar Minuten. Die Seite aktualisiert sich von selbst.')+'</p>'+(s&&s.ok===false?'<button class="btn ghost" id="svConn">Angaben ändern</button>':'')+'</div></div>');const b=$('#svConn');if(b)b.onclick=openSolarSheet;return}
   const pts=(S.solarTag&&S.solarTag.date===key(today())&&S.solarTag.pts)||[];
   const peak=Math.max(s.pv||0,...pts.map(p=>p.pv||0));
   const min=Math.round((Date.now()-s.at)/6e4),d=new Date(s.at),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -1456,7 +1508,7 @@ function renderSolar(force){
   if(s.ok===false)h+='<div class="sv-warn">Gerade kommen keine neuen Werte an'+(s.msg?' ('+esc(s.msg)+')':'')+'. Angezeigt wird der letzte Stand von '+hm+' Uhr.</div>';
   const hr=new Date().getHours(),sun=sunTimes(today()),ntm=new Date().getHours()*60+new Date().getMinutes(),night=(s.pv||0)<20&&(sun?(ntm<sun.rise-20||ntm>sun.set+20):(hr<8||hr>=17));
   const moon='<svg class="sv-moon" viewBox="0 0 80 80"><defs><radialGradient id="svM" cx="35%" cy="35%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9CFEA"/></radialGradient></defs><circle cx="40" cy="40" r="26" fill="url(#svM)"/><circle cx="52" cy="32" r="22" fill="var(--surface)"/><circle cx="14" cy="16" r="1.6" fill="var(--ink-3)"/><circle cx="66" cy="62" r="1.3" fill="var(--ink-3)"/><circle cx="70" cy="14" r="1" fill="var(--ink-3)"/></svg>';
-  h+='<div class="card sv-hero'+(night?' night':'')+'">'+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'">'+svAge(s.at)+'</span></span></div>'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. '+(()=>{const tm=sunTimes(addDays(today(),ntm>720?1:0));return tm?(ntm>720?'Morgen':'Heute')+' geht die Sonne um '+svHM(tm.rise)+' Uhr auf.':'Morgen früh geht es weiter.'})()+'</div>':svRing(s,peak))+
+  h+='<div class="card sv-hero'+(night?' night':'')+'">'+'<div><span class="sv-live'+(s.ok===false?' err':fresh?'':' old')+'"><i></i>'+(fresh?'Live · ':'')+'<span id="svAge" data-at="'+s.at+'"></span></span></div>'+(night?moon+'<div style="font-family:var(--serif);font-size:1.5rem;margin-top:4px">Die Anlage schläft</div><div class="small muted" style="margin-top:4px">Heute geschafft: <b>'+fmtWh(s.today)+'</b>. '+(()=>{const tm=sunTimes(addDays(today(),ntm>720?1:0));return tm?(ntm>720?'Morgen':'Heute')+' geht die Sonne um '+svHM(tm.rise)+' Uhr auf.':'Morgen früh geht es weiter.'})()+'</div>':svRing(s,peak))+
     (()=>{const dd=(S.solarTage&&S.solarTage.days)||{},tk=key(today());let best=0;for(const k in dd)if(k!==tk&&dd[k]&&dd[k].pv>best)best=dd[k].pv;if(!best||s.today==null)return '';const pc=Math.round(s.today/best*100);return '<div class="sv-goal"><div class="sv-bar" style="--c:var(--sun)"><i style="width:'+Math.min(100,pc)+'%"></i></div><small>'+(pc>=100?'Neuer Rekordtag!':pc+' % vom besten Tag ('+fmtWh(best)+')')+'</small></div>'})()+'<div class="sv-sub"><div><b>'+fmtWh(s.today)+'</b><small>heute erzeugt</small></div>'+(s.load!=null?'<div><b>'+(s.est?'≈ ':'')+fmtW(s.load)+'</b><small>Verbrauch jetzt</small></div>':'')+(s.soc!=null?'<div><b>'+Math.round(s.soc)+' %</b><small>Akku</small></div>':'')+'</div>'+svSunHtml()+'</div>';
   if(s.load!=null||s.grid!=null||s.soc!=null)h+='<div class="card"><h3>Energiefluss<span>jetzt</span></h3>'+svFlowSvg(s)+(s.load==null?'<p class="sv-note" style="margin:6px 0 0">Für Haus und Netz liefert Sungrow gerade keine Live-Werte. Sie erscheinen, sobald sich die Tageszähler bewegen.</p>':'')+'</div>';
   { const rg=S.svRange||'day',w=svWin(pts,rg),st=svStats(w);
@@ -1478,7 +1530,8 @@ function renderSolar(force){
   h+='<div class="card"><h3>Letzte 14 Tage<span>'+(D.n?fmtWh(D.sum)+' gesamt':'')+'</span></h3>'+D.svg+(D.n<2?'<p class="sv-note" style="margin-top:8px">Die Balken füllen sich ab heute jeden Tag.</p>':'')+'</div>';
   h+=svMonth(s)+svMoney(s)+svEco(s)+svRecords(s,pts);
   h+='<p class="sv-note">'+(s.name?esc(s.name)+' · ':'')+'Stand '+hm+' Uhr · prüft alle 2 Minuten auf neue Werte<br>Daten von iSolarCloud (Sungrow liefert etwa alle 5 Minuten neue Zahlen)</p></div>';
-  el.innerHTML=h;
+  // Unverändert? Dann stehen lassen, sonst springt eine gerade abgelesene Zahl zurück
+  const neu=put(el,h),age=$('#svAge');if(age)age.textContent=svAge(s.at);if(!neu)return;
   const pb=$('#svPrice');if(pb)pb.onclick=openSolarPrices;
   el.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{const v=b.dataset.rg;S.svRange=v==='day'?'day':+v;lsSet('frahm-svrange',String(S.svRange));renderSolar()});
   const ab=el.querySelector('.sv-rng [aria-pressed="true"]');if(ab){const rg=ab.parentElement;rg.scrollLeft=Math.max(0,ab.offsetLeft-(rg.clientWidth-ab.offsetWidth)/2)} // nur die Leiste verschieben, nicht die Seite
@@ -1509,10 +1562,8 @@ function renderCal(){
   if(S.calTab==='geburtstage')renderGeb();else if(S.calTab==='muell')renderMuell();else renderTermine();
 }
 
-function bindGlance(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g.startsWith('ev:'))openEventDetail(g.slice(3));else if(g==='muell'){S.calTab='muell';renderCal()}else if(g==='bd'){S.calTab='geburtstage';renderCal()}})}
-// Countdown im Überblick und Jetzt-Linie jede Minute auffrischen (ohne den Rest neu aufzubauen)
-setInterval(()=>{const g=$('.glance');if(!g||document.hidden||!S.evLoaded)return;const tmp=document.createElement('div');tmp.innerHTML=glanceHtml();const n=tmp.firstChild;g.replaceWith(n);bindGlance(n);
-  const l=$('#dayList');if(l&&S.calSel===key(today())){l.innerHTML=dayListHtml();bindItems(l)}},60000);
+// Zeitangaben im Überblick und Jetzt-Linie jede Minute auffrischen
+setInterval(()=>{if(document.hidden||S.tab!=='kal'||S.calTab!=='termine'||!S.evLoaded)return;renderTop();renderDay()},60000);
 function glanceHtml(){
   const t=today(),tk=key(t),nh=nowHM();
   const evs=S.events.filter(e=>evEnd(e)>=tk&&!(e.date===tk&&e.time&&e.time<nh&&!evMulti(e))).sort((a,b)=>(a.date+(a.time||'00:00')).localeCompare(b.date+(b.time||'00:00')));
@@ -1557,7 +1608,7 @@ function solarHtml(){
   if(s.load!=null)st.push(['Verbrauch',fmtW(s.load)]);
   if(st.length<3&&s.feedToday!=null)st.push(['Eingespeist',fmtWh(s.feedToday)]);
   if(st.length<3&&s.total!=null)st.push(['Gesamt',fmtTot(s.total)]);
-  return '<div class="card solar" id="solarCard"><span class="k"><i></i>Solaranlage<span>'+when+'</span></span>'+
+  return '<div class="card solar" id="solarCard" role="button" tabindex="0" aria-label="Zum Solarbereich"><span class="k"><i></i>Solaranlage<span>'+when+'</span></span>'+
     '<div class="top2"><div class="now"><b>'+fmtW(s.pv)+'</b><small>'+(s.pv>0?'erzeugt gerade':'keine Sonne')+'</small></div>'+svSpark()+'</div>'+
     '<div class="st">'+st.map(x=>'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join('')+'</div>'+
     (s.ok===false||min>60?'<div class="warn">'+(s.ok===false?'Neue Werte kommen gerade nicht an.':'Die Werte sind schon etwas älter.')+'</div>':'')+'</div>';
@@ -1629,71 +1680,102 @@ function monthGrid(m){
   g+='</div>';
   return g;
 }
+/* Die Terminansicht besteht aus Überblick, Monat, Tagesliste und „Demnächst“. Jeder Teil wird einzeln aufgefrischt. */
+function monthLimits(){const t=today();return {min:new Date(t.getFullYear()-1,t.getMonth(),1),max:new Date(t.getFullYear()+MAXY,t.getMonth(),1)}}
 function renderTermine(dir){
-  const box=$('#calBody'),t=today(),m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
-  const minM=new Date(t.getFullYear()-1,t.getMonth(),1),maxM=new Date(t.getFullYear()+MAXY,t.getMonth(),1);
-  const g=monthGrid(m);
-  const sel=parse(S.calSel),isToday=S.calSel===key(t),inMonth=y===t.getFullYear()&&mo===t.getMonth();
-  let h=statusNote()+countdownHtml()+glanceHtml()+solarHtml();
-  h+='<div class="card month"><div class="mhead"><h3>'+MO[mo]+' <span>'+y+'</span></h3><div class="mnav"><button id="mPrev" aria-label="Voriger Monat" '+(m<=minM?'disabled':'')+'>'+I.left+'</button><button id="mNext" aria-label="Nächster Monat" '+(m>=maxM?'disabled':'')+'>'+I.right+'</button></div></div>'+g+
+  const box=$('#calBody');
+  if(!$('#tMonth')){
+    put(box,'<div id="tTop"></div><div class="card month" id="tMonth"></div><div id="tDay"></div><div class="h"><h2>Demnächst</h2><span class="aside" id="agFrom"></span></div><div class="ag" id="agenda"></div><div class="agmore" id="agMore"></div>');
+    bindMonth($('#tMonth'));
+  }
+  renderTop();renderMonth(dir);renderDay();renderAgenda();
+}
+function renderTop(){put($('#tTop'),statusNote()+countdownHtml()+glanceHtml()+solarHtml())}
+function renderMonth(dir){
+  const t=today(),m=S.calMonth,lim=monthLimits(),isNow=S.calSel===key(t)&&m.getFullYear()===t.getFullYear()&&m.getMonth()===t.getMonth();
+  put($('#tMonth'),'<div class="mhead"><h3 aria-live="polite">'+MO[m.getMonth()]+' <span>'+m.getFullYear()+'</span></h3><div class="mnav"><button data-mv="-1" id="mPrev" aria-label="Voriger Monat" '+(m<=lim.min?'disabled':'')+'>'+I.left+'</button><button data-mv="1" id="mNext" aria-label="Nächster Monat" '+(m>=lim.max?'disabled':'')+'>'+I.right+'</button></div></div>'+monthGrid(m)+
     '<div class="mlegend">'+FAMILY.filter(p=>!p.dog).map(p=>'<span style="--c:'+p.c+'"><i></i>'+p.n+'</span>').join('')+'<span style="--c:var(--all)"><i></i>Mehrere</span><span style="--c:var(--gold)"><i class="g"></i>Geburtstag</span><span style="--c:var(--rest)"><i class="m"></i>Müll</span><span style="color:var(--hol);font-weight:600">Feiertag</span><span><i class="fer"></i>Schulferien</span></div>'+
-    ((isToday&&inMonth)?'':'<div class="mfoot"><button class="pillbtn" id="calToday">Zu heute</button></div>')+'</div>';
-  const rd=diffDays(t,sel);
-  h+='<div class="dayhead"><h2>'+(Math.abs(rd)<=2?relDay(rd)+' <span>· '+fmtShort(sel)+'</span>':fmtShort(sel)+(sel.getFullYear()!==t.getFullYear()?' <span>'+sel.getFullYear()+'</span>':''))+'</h2></div>';
-  h+='<div id="dayList">'+dayListHtml()+'</div>';
-  if(S.canWrite)h+='<button class="addline" id="addEv">'+I.plus+'Termin am '+sel.getDate()+'. '+MO[sel.getMonth()]+'</button>';
-  h+='<div class="h"><h2>Demnächst</h2><span class="aside">'+(isToday?'ab morgen':'ab heute')+'</span></div><div class="ag" id="agenda"></div><div class="agmore" id="agMore"></div>';
-  box.innerHTML=h;
-  $('#mPrev').onclick=()=>shiftMonth(-1);
-  $('#mNext').onclick=()=>shiftMonth(1);
-  const ct=$('#calToday');if(ct)ct.onclick=()=>{S.calSel=key(t);S.calMonth=new Date(t.getFullYear(),t.getMonth(),1);renderTermine()};
-  box.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.calSel=b.dataset.day;const d=parse(S.calSel);if(d.getMonth()!==mo)S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);renderTermine();
+    (isNow?'':'<div class="mfoot"><button class="pillbtn" id="calToday">Zu heute</button></div>'));
+  const g=$('#grid');
+  if(dir&&!calm()&&g.animate)g.animate([{transform:'translateX('+dir*70+'px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function renderDay(){
+  const t=today(),sel=parse(S.calSel),rd=diffDays(t,sel);
+  put($('#tDay'),'<div class="dayhead"><h2>'+(Math.abs(rd)<=2?relDay(rd)+' <span>· '+fmtShort(sel)+'</span>':fmtShort(sel)+(sel.getFullYear()!==t.getFullYear()?' <span>'+sel.getFullYear()+'</span>':''))+'</h2></div><div id="dayList">'+dayListHtml()+'</div>'+
+    (S.canWrite?'<button class="addline" id="addEv">'+I.plus+'Termin am '+sel.getDate()+'. '+MO[sel.getMonth()]+'</button>':''));
+}
+function selectDay(k){
+  const d=parse(k),same=d.getMonth()===S.calMonth.getMonth()&&d.getFullYear()===S.calMonth.getFullYear();
+  S.calSel=k;if(!same)S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);
+  renderMonth();renderDay();renderAgenda();
+}
+/* Einmal pro Aufbau: Tippen und Wischen im Monat. Der Monat folgt beim Wischen dem Finger. */
+function bindMonth(card){
+  const step=d=>new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+d,1);
+  card.addEventListener('click',e=>{
+    const day=e.target.closest('[data-day]'),mv=e.target.closest('[data-mv]');
+    if(mv){shiftMonth(+mv.dataset.mv);const b=$('#'+mv.id);if(b)b.focus({preventScroll:true});return}
+    if(e.target.closest('#calToday')){selectDay(key(today()));return}
+    if(!day)return;
+    selectDay(day.dataset.day);
+    const f=card.querySelector('[data-day="'+S.calSel+'"]');if(f)f.focus({preventScroll:true});
     // Liegt die Tagesliste hinter der Leiste unten, so weit hochrollen, dass man sie sieht
-    const l=$('#dayList').getBoundingClientRect(),lim=innerHeight-110,need=Math.min(l.height,190)+l.top-lim;if(need>0)window.scrollBy({top:need,behavior:calm()?'auto':'smooth'})});
-  const sc=$('#solarCard');if(sc)sc.onclick=()=>setTab('solar');
-  bindGlance(box);
-  bindItems($('#dayList'));
-  const ae=$('#addEv');if(ae)ae.onclick=()=>openEventSheet(null,S.calSel);
-  // Wischen auf dem Monat blättert, der Monat folgt dabei dem Finger
-  const limM=d=>{const q=new Date(y,mo+d,1);return q>=minM&&q<=maxM};
-  swipeable($('.month'),{skip:e=>e.target.closest('.mnav,.mfoot'),el:()=>$('#grid'),can:limM,w:()=>$('.month').clientWidth,
-    peek:d=>{const a=$('#grid'),h=document.createElement('div');h.innerHTML=monthGrid(new Date(y,mo+d,1));const e=h.firstChild;e.removeAttribute('id');e.style.cssText='position:absolute;left:'+a.offsetLeft+'px;top:'+a.offsetTop+'px;width:'+a.offsetWidth+'px;pointer-events:none';a.parentElement.appendChild(e);return e},
+    const l=$('#dayList').getBoundingClientRect(),need=Math.min(l.height,190)+l.top-(innerHeight-110);if(need>0)window.scrollBy({top:need,behavior:calm()?'auto':'smooth'});
+  });
+  swipeable(card,{skip:e=>e.target.closest('.mnav,.mfoot'),el:()=>$('#grid'),can:d=>{const q=step(d),l=monthLimits();return q>=l.min&&q<=l.max},w:()=>card.clientWidth,
+    peek:d=>{const a=$('#grid'),h=document.createElement('div');h.innerHTML=monthGrid(step(d));const e=h.firstChild;e.removeAttribute('id');e.style.cssText='position:absolute;left:'+a.offsetLeft+'px;top:'+a.offsetTop+'px;width:'+a.offsetWidth+'px;pointer-events:none';a.parentElement.appendChild(e);return e},
     unpeek:e=>e.remove(),go:d=>shiftMonth(d,true)});
-  if(dir&&!calm()&&$('#grid').animate)$('#grid').animate([{transform:'translateX('+dir*70+'px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});
-  renderAgenda();
 }
 function shiftMonth(n,quiet){
-  const t=today(),m=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+n,1);
-  const minM=new Date(t.getFullYear()-1,t.getMonth(),1),maxM=new Date(t.getFullYear()+MAXY,t.getMonth(),1);
-  if(m<minM||m>maxM)return;
+  const t=today(),m=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+n,1),lim=monthLimits();
+  if(m<lim.min||m>lim.max)return;
   S.calMonth=m;
   S.calSel=(m.getFullYear()===t.getFullYear()&&m.getMonth()===t.getMonth())?key(t):key(m);
   renderTermine(quiet?0:n);
 }
 /* Liste ab heute, lädt beim Scrollen weitere Tage nach (bis 10 Jahre) */
-function renderAgenda(){
-  const box=$('#agenda'),more=$('#agMore');if(!box)return;
-  const t=today(),cap=diffDays(t,new Date(t.getFullYear()+MAXY,t.getMonth()+1,0));
-  const n=Math.min(S.agDays,cap);let h='',lastWeek=isoWeek(t);
-  // Mehrtägige Termine stehen einmal groß am ersten Tag; danach nur als schmale Zeile, wenn an dem Tag noch etwas anderes ist
-  const from=S.calSel===key(t)?1:0;
-  for(let i=from;i<=n;i++){
-    const d=addDays(t,i),k=key(d),all=itemsOn(d).filter(x=>x.kind!=='fer'||k===x.f[0]||i===from).map(x=>x.kind==='fer'?Object.assign({},x,{range:k===x.f[0]}):x.kind==='ev'&&evMulti(x.e)?Object.assign({},x,k===x.e.date||i===from?{range:k===x.e.date}:{slim:true}):x),its=all.some(x=>!x.slim)?all:[];
-    if(!its.length)continue;
+function agendaHtml(from,to,first,lastWeek){ // Tage from bis to (gezählt ab heute); first = erster Tag der ganzen Liste
+  const t=today();let h='';
+  for(let i=from;i<=to;i++){
+    const d=addDays(t,i),k=key(d);
+    // Mehrtägiges steht einmal groß am ersten Tag; danach nur als schmale Zeile, wenn an dem Tag noch etwas anderes ist
+    const its=itemsOn(d).filter(x=>x.kind!=='fer'||k===x.f[0]||i===first).map(x=>
+      x.kind==='fer'?Object.assign({},x,{range:k===x.f[0]}):
+      x.kind==='ev'&&evMulti(x.e)?Object.assign({},x,k===x.e.date||i===first?{range:k===x.e.date}:{slim:true}):x);
+    if(!its.some(x=>!x.slim))continue;
     const w=isoWeek(d);
     if(w!==lastWeek)h+='<p class="agweek">KW '+w+(d.getFullYear()!==t.getFullYear()?' · '+d.getFullYear():'')+'</p>';
     lastWeek=w;
-    h+='<div class="agday'+(i===0?' is-today':'')+'"><div class="agd"><small>'+WDS[d.getDay()]+'</small><b>'+d.getDate()+'</b><em>'+MO[d.getMonth()].slice(0,3)+'</em></div><div class="list">'+its.map(x=>itemRow(Object.assign({},x,{k:x.k||key(d)}))).join('')+'</div></div>';
+    h+='<div class="agday'+(i===0?' is-today':'')+'"><div class="agd"><small>'+WDS[d.getDay()]+'</small><b>'+d.getDate()+'</b><em>'+MO[d.getMonth()].slice(0,3)+'</em></div><div class="list">'+its.map(x=>itemRow(Object.assign({},x,{k:x.k||k}))).join('')+'</div></div>';
   }
-  box.innerHTML=h||'<div class="card empty"><b>Alles ruhig</b>In den nächsten Wochen steht nichts an.</div>';
-  bindItems(box);
-  const done=n>=cap;
+  return {h,lastWeek};
+}
+let agShown=null; // {n: letzter gezeigter Tag, week: letzte Kalenderwoche}
+function renderAgenda(){
+  const box=$('#agenda');if(!box)return;
+  const t=today(),cap=diffDays(t,new Date(t.getFullYear()+MAXY,t.getMonth()+1,0)),n=Math.min(S.agDays,cap);
+  // Der heutige Tag steht schon darüber, solange er gewählt ist
+  const from=S.calSel===key(t)?1:0,a=agendaHtml(from,n,from,isoWeek(t));
+  $('#agFrom').textContent=from?'ab morgen':'ab heute';
+  put(box,a.h||'<div class="card empty"><b>Alles ruhig</b>In den nächsten Wochen steht nichts an.</div>');
+  agShown={n,week:a.lastWeek,empty:!a.h};watchAgenda(cap);
+}
+/* Beim Scrollen kommen die nächsten 120 Tage unten dazu, der Rest bleibt stehen */
+function watchAgenda(cap){
+  const more=$('#agMore'),done=agShown.n>=cap;
   more.textContent=done?'Ende der Liste · 10 Jahre im Voraus':'';
   if(S.agObs)S.agObs.disconnect();S.agObs=null;
-  if(!done&&'IntersectionObserver' in window){
-    S.agObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){S.agObs.disconnect();S.agDays+=120;renderAgenda()}},{rootMargin:'600px'});
-    S.agObs.observe(more);
-  }
+  if(done||!('IntersectionObserver' in window))return;
+  S.agObs=new IntersectionObserver(es=>{
+    if(!es.some(e=>e.isIntersecting))return;
+    S.agObs.disconnect();S.agDays=agShown.n+120;
+    const box=$('#agenda');if(!box)return;
+    if(agShown.empty){renderAgenda();return}
+    const n=Math.min(S.agDays,cap),a=agendaHtml(agShown.n+1,n,-1,agShown.week);
+    box.insertAdjacentHTML('beforeend',a.h);SHOWN.set(box,(SHOWN.get(box)||'')+a.h);
+    agShown={n,week:a.lastWeek,empty:false};watchAgenda(cap);
+  },{rootMargin:'600px'});
+  S.agObs.observe(more);
 }
 
 /* ---------- Geburtstage ---------- */
@@ -1702,7 +1784,7 @@ function renderGeb(){
   const box=$('#calBody'),t=today();
   const list=bdaysAll().map(b=>{const n=bdNext(b);return {b,n,days:diffDays(t,n),turns:bdAge(b,n.getFullYear())}}).sort((a,b)=>a.days-b.days);
   let h=statusNote();
-  if(!list.length){box.innerHTML=h+'<div class="card empty"><div class="art">'+I.cake+'</div><b>Noch keine Geburtstage</b>Mit dem Plus unten rechts eintragen.</div>';return}
+  if(!list.length){put(box,h+'<div class="card empty"><div class="art">'+I.cake+'</div><b>Noch keine Geburtstage</b>Mit dem Plus unten rechts eintragen.</div>');return}
   const f=list[0];
   h+='<button class="card bnext" style="width:100%;text-align:left" data-bd="'+esc(f.b.id)+'"><span class="big"><b>'+f.n.getDate()+'</b><small>'+MO[f.n.getMonth()].slice(0,3)+'</small></span><span class="t"><small>'+(f.days===0?'Heute!':'Als Nächstes')+'</small><b>'+esc(f.b.name)+bdBadge(f.turns,f.b)+'</b><span>'+(f.turns?(bdWed(f.b)?f.turns+'. Hochzeitstag':'wird '+f.turns)+' · ':'')+(f.days===0?'Gratulieren nicht vergessen 🎉':WD[f.n.getDay()])+'</span></span>'+(f.days?bdRing(f.days):'')+'</button>';
   // nach Monaten gruppiert, beginnend mit dem aktuellen
@@ -1714,7 +1796,7 @@ function renderGeb(){
   });
   if(open)h+='</div>';
   h+='<p class="foot" style="text-align:center;margin-top:18px">'+list.length+' Geburtstage · stehen jedes Jahr automatisch im Kalender</p>';
-  box.innerHTML=h;bindItems(box);
+  put(box,h);
 }
 
 /* ---------- Müll ---------- */
@@ -1740,11 +1822,11 @@ function renderMuell(){
   }
   if(S.canWrite)h+='<button class="addline" id="mEdit">'+I.edit+'Termine bearbeiten</button>';
   h+='<p class="foot" style="margin-top:14px">Abfuhrkalender: <a href="https://www.awsh.de/" target="_blank" rel="noopener">awsh.de</a> · Termine aus dem AWSH-Kalender, Feiertags-Verschiebungen eingeschlossen.</p>';
-  box.innerHTML=h;
-  const e=$('#mEdit');if(e)e.onclick=openMuellSheet;
+  put(box,h);
 }
 function rhythm(w){return w===1?'jede Woche':'alle '+w+' Wochen'}
 function openMuellSheet(){
+  if(!S.muellLoaded){toast('Einen Moment, die Abfuhrtermine laden noch');return}
   const t=today();
   const body='<p class="sub">Nächste Abholung und Rhythmus je Tonne. Die folgenden Termine rechnet die App selbst aus.</p><form class="form" id="mform">'+BINS.map(b=>{const c=(S.muell&&S.muell[b.id])||{};const np=nextPickup(b,t);const nxt=np?key(np):'';return '<div><p class="lbl" style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:'+b.c+'"></span>'+b.n+'</p><div class="two"><label class="f">Nächster Termin<input type="date" id="m-'+b.id+'-d" value="'+nxt+'" data-orig="'+nxt+'"></label><label class="f">Rhythmus<select id="m-'+b.id+'-w" data-orig="'+((+c.weeks)||b.w)+'">'+[1,2,3,4].map(w=>'<option value="'+w+'" '+(((+c.weeks)||b.w)===w?'selected':'')+'>alle '+w+' Woche'+(w>1?'n':'')+'</option>').join('')+'</select></label></div></div>'}).join('')+
     '<div class="btns"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>';
@@ -1752,37 +1834,54 @@ function openMuellSheet(){
   $('#mform').onsubmit=saveMuell;
 }
 async function saveMuell(ev){
-  ev.preventDefault();if(!S.db)return;
-  const data={};
+  ev.preventDefault();if(!S.db||!S.muellLoaded)return;
+  // Nur geänderte Tonnen speichern; die anderen samt ihren eingetragenen AWSH-Terminen bleiben unberührt
+  const data={},old={};
   BINS.forEach(b=>{
-    const di=$('#m-'+b.id+'-d'),wi=$('#m-'+b.id+'-w'),old=(S.muell&&S.muell[b.id])||null;
-    // Unverändert: alles so lassen, wie es ist (auch die eingetragenen AWSH-Termine)
-    if(old&&di.value===di.dataset.orig&&wi.value===wi.dataset.orig){data[b.id]=old;return}
+    const di=$('#m-'+b.id+'-d'),wi=$('#m-'+b.id+'-w');
+    if(di.value===di.dataset.orig&&wi.value===wi.dataset.orig)return;
     data[b.id]={start:di.value||'',weeks:+wi.value,dates:[]};
+    old[b.id]=(S.muell&&S.muell[b.id])||firebase.firestore.FieldValue.delete();
   });
-  try{await S.db.collection('config').doc('muell').set(data);closeSheet();toast('Abfuhrtermine gespeichert')}catch(e){handleWriteError(e)}
+  closeSheet();if(!Object.keys(data).length){toast('Nichts geändert');return}
+  const write=d=>commit(S.db.collection('config').doc('muell').set(d,{merge:true}));
+  try{await write(data);
+    toast('Abfuhrtermine gespeichert','Rückgängig',async()=>{try{await write(old);toast('Wiederhergestellt')}catch(e){handleWriteError(e)}})}catch(e){handleWriteError(e)}
 }
 
 /* ============ Blätter ============ */
+/* Solange ein Blatt oder die Einstellungen offen sind, ist alles dahinter stillgelegt */
+let backTo=null;
+function lockBack(){
+  const sh=!!document.querySelector('#scrim:not(.out)');
+  $('.app').inert=$('.dock').inert=sh||S.setOpen;$('#setHost').inert=sh;
+  document.body.style.overflow=sh||S.setOpen?'hidden':'';
+}
 function openSheet(inner,label){
-  const host=$('#sheetHost');
-  host.innerHTML='<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(label||'Dialog')+'"><div class="grab"></div>'+inner+'</div></div>';
+  const host=$('#sheetHost');if(!$('#scrim')&&document.activeElement!==document.body)backTo=document.activeElement;
+  host.innerHTML='<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="'+esc(label||'Dialog')+'"><div class="grab"></div>'+inner+'</div></div>';
   $('#scrim').addEventListener('click',x=>{if(x.target.id==='scrim')closeSheet()});
   host.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet());
-  document.body.style.overflow='hidden';
+  lockBack();
   // Nach unten wischen schließt das Blatt (nur wenn es ganz oben steht)
-  const sh=host.querySelector('.sheet');let y0=null,dy=0;
+  const sh=host.querySelector('.sheet');let y0=null,dy=0;sh.focus({preventScroll:true});
   sh.addEventListener('touchstart',e=>{const t=e.target;if(sh.scrollTop>0||t.closest('input,textarea,select,.chips,.sv-cw')){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
   sh.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0&&sh.scrollTop<=0){sh.classList.add('drag');sh.style.transform='translateY('+dy+'px)'}},{passive:true});
-  sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.classList.remove('drag');sh.style.animation='none';if(dy>110){sh.style.transition='transform .22s var(--ease)';sh.style.transform='translateY(100%)';const sc=$('#scrim');if(sc)sc.style.transition='opacity .22s',sc.style.opacity='0';setTimeout(()=>closeSheet(true),220)}else{sh.style.transition='transform .25s var(--ease)';sh.style.transform='';setTimeout(()=>{sh.style.transition=''},260)}});
+  sh.addEventListener('touchend',()=>{if(y0==null)return;y0=null;sh.classList.remove('drag');sh.style.animation='none';if(dy>110){sh.style.transition='transform .22s var(--ease)';sh.style.transform='translateY(100%)';const sc=$('#scrim');if(sc)sc.style.transition='opacity .22s',sc.style.opacity='0';setTimeout(()=>{if(sh.isConnected)closeSheet(true)},220)}else{sh.style.transition='transform .25s var(--ease)';sh.style.transform='';setTimeout(()=>{sh.style.transition=''},260)}});
   return host;
 }
 function closeSheet(now){
-  const s=$('#scrim');document.body.style.overflow='';
-  if(!s)return;
-  if(now){$('#sheetHost').innerHTML='';return}
-  s.classList.add('out');setTimeout(()=>{if(s.isConnected)s.remove()},210);
+  const s=$('#scrim');if(!s)return;
+  if(now)$('#sheetHost').innerHTML='';
+  else{s.classList.add('out');s.inert=true;setTimeout(()=>s.remove(),210)} // inert: ein zweiter Tipp auf „Speichern“ zählt nicht mehr
+  lockBack();
+  if(backTo&&backTo.isConnected)backTo.focus({preventScroll:true});backTo=null;
 }
+// Fokus-Rahmen nur bei Tastaturbedienung zeigen
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.dataset.keys='1'});
+document.addEventListener('pointerdown',()=>{delete document.documentElement.dataset.keys});
+// Als Knopf markierte Flächen lassen sich auch mit der Tastatur bedienen
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('div[role=button]')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#scrim'))closeSheet();else if(S.setOpen)closeSettings()}});
 /* Erst tippen = scharf schalten, zweites Tippen = ausführen */
 function arm(btn,label,fn){btn.onclick=()=>{if(!btn.classList.contains('armed')){const old=btn.innerHTML;btn.classList.add('armed');btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.classList.contains('armed')){btn.classList.remove('armed');btn.innerHTML=old}},3500);return}fn()}}
@@ -1818,15 +1917,15 @@ function openBdaySheet(id){
     $('#bdIcs').onclick=()=>exportIcs({id:'bd-'+b.id,title:b.name+(bdWed(b)?'':' hat Geburtstag'),date:key(n),time:'',remind:[],rrule:'FREQ=YEARLY',desc:''})}
   if(!editable)return;
   if(!b)setTimeout(()=>{const n=$('#bdName');if(n)n.focus()},350);
-  const dl=$('#bdDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await S.db.collection('birthdays').doc(b.id).delete();haptic(12);undoable('birthdays',b.id,b,'Geburtstag gelöscht')}catch(e){handleWriteError(e)}});
+  const dl=$('#bdDel');if(dl)arm(dl,'Wirklich löschen?',async()=>{closeSheet();try{await commit(S.db.collection('birthdays').doc(b.id).delete());haptic(12);undoable('birthdays',b.id,b,'Geburtstag gelöscht')}catch(e){handleWriteError(e)}});
   $('#bdForm').onsubmit=async x=>{
     x.preventDefault();const n=$('#bdName').value.trim();
     if(!n){toast('Bitte einen Namen eingeben');return}
     const d=bdRead('bdE');if(!d||!S.db)return;
     closeSheet();
     try{
-      if(b){await S.db.collection('birthdays').doc(b.id).set({name:n,date:d,at:b.at||Date.now()});toast('Geburtstag geändert')}
-      else{await S.db.collection('birthdays').add({name:n,date:d,at:Date.now()});toast('Geburtstag eingetragen')}
+      if(b){await saveChanges('birthdays',b.id,b,{name:n,date:d});toast('Geburtstag geändert')}
+      else{await commit(S.db.collection('birthdays').add({name:n,date:d,at:Date.now()}));toast('Geburtstag eingetragen')}
     }catch(err){handleWriteError(err)}
   };
 }
@@ -1834,7 +1933,8 @@ function openBdaySheet(id){
 function openEventSheet(ev,dateKey,tpl){
   const e=ev||tpl||{},ppl=new Set(e.persons||[]),rem=new Set(remindOf(e));let allDay=!e.time;
   let cd=e.countdown!=null?!!e.countdown:cdAuto(e.title),cdTouched=e.countdown!=null;
-  const minK=key(new Date(today().getFullYear()-1,today().getMonth(),1)),maxK=key(new Date(today().getFullYear()+MAXY,today().getMonth()+1,0));
+  // Ältere Termine (z. B. der Beginn einer langen Serie) bleiben bearbeitbar
+  const lowK=key(new Date(today().getFullYear()-1,today().getMonth(),1)),minK=ev&&ev.date<lowK?ev.date:lowK,maxK=key(new Date(today().getFullYear()+MAXY,today().getMonth()+1,0));
   const h='<h2>'+(ev?'Termin bearbeiten':tpl?'Termin duplizieren':'Neuer Termin')+'</h2><p class="sub">'+(ev&&repOf(ev)?'Gilt für alle Termine dieser Serie.':ev?'Änderungen sehen alle sofort.':tpl?'Datum anpassen und speichern. Das Original bleibt unverändert.':'Alle in der Familie sehen ihn sofort.')+'</p><form class="form" id="evForm">'+
     '<label class="f">Was?<input id="eTitle" maxlength="60" value="'+esc(e.title||'')+'" placeholder="z. B. Zahnarzt" autocomplete="off"></label>'+
     '<label class="f">Wo?<input id="ePlace" maxlength="80" value="'+esc(e.place||'')+'" placeholder="optional" autocomplete="off"></label>'+
@@ -1883,7 +1983,7 @@ function openEventSheet(ev,dateKey,tpl){
     if(!allDay&&!/^\d\d:\d\d$/.test(time)){$('#eTime').focus();toast('Bitte die Uhrzeit „von“ eintragen oder „Ganztägig“ einschalten');return}
     if(endTime&&!/^\d\d:\d\d$/.test(endTime)){$('#eEndTime').focus();toast('Bitte eine gültige Uhrzeit „bis“ eintragen');return}
     if(endTime&&end===date&&endTime<=time){$('#eEndTime').focus();toast('Die Uhrzeit „bis“ liegt vor der Uhrzeit „von“');return}
-    const data={title,place:$('#ePlace').value.trim(),date,time:/^\d\d:\d\d$/.test(time)?time:'',persons:FAMILY.map(p=>p.n).filter(n=>ppl.has(n)),desc:$('#eDesc').value.trim(),remind:[...rem].sort((a,b)=>b-a),at:e.at||Date.now(),by:e.by||S.name||''};
+    const names=FAMILY.map(p=>p.n),data={title,place:$('#ePlace').value.trim(),date,time:/^\d\d:\d\d$/.test(time)?time:'',persons:names.filter(n=>ppl.has(n)).concat([...ppl].filter(n=>!names.includes(n))),desc:$('#eDesc').value.trim(),remind:[...rem].sort((a,b)=>b-a)};
     if(end>date)data.endDate=end;
     if(data.time&&endTime)data.endTime=endTime;
     const rp=$('#eRep').value,until=$('#eUntil').value;
@@ -1896,8 +1996,14 @@ function openEventSheet(ev,dateKey,tpl){
     if(!S.db)return;
     closeSheet();
     try{
-      if(ev)await S.db.collection('events').doc(ev.id).set(data);else await S.db.collection('events').add(data);
       S.calSel=date;const d=parse(date);S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calTab='termine';renderCal();
+      if(ev){
+        // Reihenfolge der Personen und die Standard-Erinnerung zählen nicht als Änderung
+        const sameSet=(a,b)=>JSON.stringify([...(a||[])].sort())===JSON.stringify([...(b||[])].sort());
+        if(sameSet(ev.persons,data.persons))data.persons=ev.persons;
+        if(sameSet(remindOf(ev),data.remind))data.remind=ev.remind;
+        await saveChanges('events',ev.id,ev,Object.assign({endDate:undefined,endTime:undefined,repeat:undefined,repeatUntil:undefined,skip:undefined,countdown:undefined},data));
+      }else await commit(S.db.collection('events').add(Object.assign(data,{at:Date.now(),by:S.name||''})));
       toast(ev?'Termin geändert':'Termin eingetragen');
     }catch(err){handleWriteError(err)}
   };
@@ -1925,10 +2031,10 @@ function openEventDetail(id){
   $('#evShare').onclick=()=>shareText(e.title,eventText(e));
   $('#evIcs').onclick=()=>exportIcs(base);
   const du=$('#evDup');if(du)du.onclick=()=>{closeSheet(true);const c=Object.assign({},e);['id','at','by','_base','skip','repeat','repeatUntil'].forEach(k=>delete c[k]);openEventSheet(null,e.date,c)};
-  const d1=$('#evDelOne');if(d1)arm(d1,'Wirklich?',async()=>{closeSheet();const old=Array.isArray(base.skip)?base.skip.slice():[];
-    try{await S.db.collection('events').doc(base.id).update({skip:old.concat([e.date])});haptic(12);
-      toast('Termin am '+fmtShort(parse(e.date))+' gelöscht','Rückgängig',async()=>{try{await S.db.collection('events').doc(base.id).update({skip:old});toast('Wiederhergestellt')}catch(err){handleWriteError(err)}})}catch(err){handleWriteError(err)}});
-  const dl=$('#evDel');if(dl)arm(dl,series?'Wirklich?':'Wirklich löschen?',async()=>{closeSheet();const b=Object.assign({},base);delete b._base;try{await S.db.collection('events').doc(b.id).delete();haptic(12);undoable('events',b.id,b,series?'Serie gelöscht':'Termin gelöscht')}catch(err){handleWriteError(err)}});
+  const d1=$('#evDelOne');if(d1)arm(d1,'Wirklich?',async()=>{closeSheet();const F=firebase.firestore.FieldValue,skip=v=>commit(S.db.collection('events').doc(base.id).update({skip:v}));
+    try{await skip(F.arrayUnion(e.date));haptic(12);
+      toast('Termin am '+fmtShort(parse(e.date))+' gelöscht','Rückgängig',async()=>{try{await skip(F.arrayRemove(e.date));toast('Wiederhergestellt')}catch(err){handleWriteError(err)}})}catch(err){handleWriteError(err)}});
+  const dl=$('#evDel');if(dl)arm(dl,series?'Wirklich?':'Wirklich löschen?',async()=>{closeSheet();const b=Object.assign({},base);delete b._base;try{await commit(S.db.collection('events').doc(b.id).delete());haptic(12);undoable('events',b.id,b,series?'Serie gelöscht':'Termin gelöscht')}catch(err){handleWriteError(err)}});
 }
 
 /* ============ Teilen & Export ============ */
@@ -1980,7 +2086,6 @@ function openSearch(){
     bds.forEach(b=>{h+='<button class="it" data-bd="'+esc(b.id)+'">'+tile(bdWed(b)?I.heart:I.cake,'var(--gold)')+'<span class="bd"><span class="when">'+(bdWed(b)?'Hochzeitstag':'Geburtstag')+' · '+bdLabel(b)+'</span><b>'+hl(b.name)+'</b></span></button>'});
     sh.forEach(x=>{h+='<button class="it" data-shop="1">'+tile(I.bag,'var(--ok)')+'<span class="bd"><span class="when">Einkaufsliste'+(x.done?' · gekauft':'')+'</span><b>'+hl(x.text)+'</b></span></button>'});
     box.innerHTML=h||'<p class="foot" style="text-align:center">Nichts gefunden.</p>';
-    bindItems(box);
     box.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{closeSheet(true);setTab('shop')});
   };
   q.addEventListener('input',run);run();
@@ -2031,8 +2136,8 @@ async function addShop(text,fromQuick){
   if(ex&&!ex.done){toast('„'+text+'“ steht schon auf der Liste');return}
   haptic(6);shopHistAdd(text);
   try{
-    if(ex)await S.db.collection('shopping').doc(ex.id).update({done:false,doneBy:'',doneAt:0});
-    else await S.db.collection('shopping').add({text,by:S.name||'',at:Date.now(),done:false});
+    if(ex)await commit(S.db.collection('shopping').doc(ex.id).update({done:false,doneBy:'',doneAt:0}));
+    else await commit(S.db.collection('shopping').add({text,by:S.name||'',at:Date.now(),done:false}));
     if(fromQuick)toast('„'+text+'“ hinzugefügt');
   }catch(e){handleWriteError(e);return false}
   return true;
@@ -2041,7 +2146,7 @@ function openShopEdit(id){
   const x=S.shop.find(i=>i.id===id);if(!x||!S.canWrite)return;
   openSheet('<h2>Eintrag ändern</h2><p class="sub">'+(x.by?'Eingetragen von '+esc(x.by):'Auf der Einkaufsliste')+'</p><form class="form" id="seForm"><label class="f">Was?<input id="seText" maxlength="60" value="'+esc(x.text)+'" autocomplete="off"></label><div class="btns"><button class="btn" type="submit">Speichern</button><button class="btn ghost" type="button" data-close>Abbrechen</button></div></form>','Eintrag ändern');
   setTimeout(()=>{const i=$('#seText');if(i){i.focus();i.select()}},320);
-  $('#seForm').onsubmit=async e=>{e.preventDefault();const t=$('#seText').value.trim();if(!t){toast('Bitte etwas eintragen');return}closeSheet();if(t===x.text)return;try{await S.db.collection('shopping').doc(id).update({text:t});toast('Geändert')}catch(err){handleWriteError(err)}};
+  $('#seForm').onsubmit=async e=>{e.preventDefault();const t=$('#seText').value.trim();if(!t){toast('Bitte etwas eintragen');return}closeSheet();if(t===x.text)return;try{await commit(S.db.collection('shopping').doc(id).update({text:t}));toast('Geändert')}catch(err){handleWriteError(err)}};
 }
 function shareShop(){
   const open=S.shop.filter(x=>!x.done);if(!open.length){toast('Die Liste ist leer');return}
@@ -2054,7 +2159,7 @@ function renderShop(){
   $('#shopIn').disabled=S.canWrite===false;
   const byCat=lsGet('frahm-shopsort')!=='time';
   const open=S.shop.filter(x=>!x.done).sort((a,b)=>(a.at||0)-(b.at||0)),done=S.shop.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  const row=x=>'<div class="srow'+(x.done?' done':'')+'"><button class="chk" data-s="'+esc(x.id)+'" aria-label="'+esc(x.text)+(x.done?' wieder auf die Liste':' als gekauft abhaken')+'" '+(S.canWrite?'':'disabled')+'>'+I.check+'</button><div class="t" data-se="'+esc(x.id)+'"><b>'+esc(x.text)+'</b><span>'+(x.done?'Gekauft'+(x.doneBy?' von '+esc(x.doneBy):''):'')+'</span></div>'+(!x.done&&x.by?avatars([x.by]):'')+(S.canWrite?'<button class="xbtn" data-sd="'+esc(x.id)+'" aria-label="'+esc(x.text)+' löschen">'+I.x+'</button>':'')+'</div>';
+  const row=x=>'<div class="srow'+(x.done?' done':'')+'"><button class="chk" data-s="'+esc(x.id)+'" aria-label="'+esc(x.text)+(x.done?' wieder auf die Liste':' als gekauft abhaken')+'" '+(S.canWrite?'':'disabled')+'>'+I.check+'</button><button class="t" data-se="'+esc(x.id)+'"><b>'+esc(x.text)+'</b><span>'+(x.done?'Gekauft'+(x.doneBy?' von '+esc(x.doneBy):''):'')+'</span></button>'+(!x.done&&x.by?avatars([x.by]):'')+(S.canWrite?'<button class="xbtn" data-sd="'+esc(x.id)+'" aria-label="'+esc(x.text)+' löschen">'+I.x+'</button>':'')+'</div>';
   let h=statusNote();
   if(S.shop.length){const pc=Math.round(done.length/S.shop.length*100);
     h+='<div class="shopbar"><div class="prog" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:'+pc+'%"></i></div><small>'+done.length+' von '+S.shop.length+' im Wagen</small></div>'}
@@ -2093,13 +2198,16 @@ async function toggleItem(id){
   const rw=[...document.querySelectorAll('#shopBody [data-s]')].find(b=>b.dataset.s===id);
   if(rw&&!calm()){rw.closest('.srow').classList.toggle('done',!x.done);if(!x.done)rw.closest('.srow').classList.add('pop');shopHold=Date.now()+380}
   haptic(x.done?6:[8,40,8]);
-  try{await S.db.collection('shopping').doc(id).update(x.done?{done:false,doneBy:'',doneAt:0}:{done:true,doneBy:S.name||'',doneAt:Date.now()})}catch(e){handleWriteError(e)}
+  try{await commit(S.db.collection('shopping').doc(id).update(x.done?{done:false,doneBy:'',doneAt:0}:{done:true,doneBy:S.name||'',doneAt:Date.now()}))}catch(e){handleWriteError(e)}
 }
-async function deleteItem(id){const x=S.shop.find(i=>i.id===id);try{await S.db.collection('shopping').doc(id).delete();if(x)undoable('shopping',id,x,'„'+x.text+'“ gelöscht')}catch(e){handleWriteError(e)}}
+async function deleteItem(id){const x=S.shop.find(i=>i.id===id);try{await commit(S.db.collection('shopping').doc(id).delete());if(x)undoable('shopping',id,x,'„'+x.text+'“ gelöscht')}catch(e){handleWriteError(e)}}
 async function clearBought(){
-  const items=S.shop.filter(x=>x.done).map(x=>JSON.parse(JSON.stringify(x))),ids=items.map(x=>x.id);
-  try{for(const id of ids)await S.db.collection('shopping').doc(id).delete();
-    toast(ids.length===1?'1 Eintrag entfernt':ids.length+' Einträge entfernt','Rückgängig',async()=>{try{for(const x of items){const c=Object.assign({},x);delete c.id;await S.db.collection('shopping').doc(x.id).set(c)}toast('Wiederhergestellt')}catch(e){handleWriteError(e)}})}catch(e){handleWriteError(e)}
+  const items=S.shop.filter(x=>x.done).map(x=>JSON.parse(JSON.stringify(x))),ref=id=>S.db.collection('shopping').doc(id);if(!items.length)return;
+  try{
+    await saveAll(b=>items.forEach(x=>b.delete(ref(x.id))));
+    toast(items.length===1?'1 Eintrag entfernt':items.length+' Einträge entfernt','Rückgängig',async()=>{
+      try{await saveAll(b=>items.forEach(x=>{const c=Object.assign({},x);delete c.id;b.set(ref(x.id),c)}));toast('Wiederhergestellt')}catch(e){handleWriteError(e)}});
+  }catch(e){handleWriteError(e)}
 }
 
 /* ============ Einstellungen ============
@@ -2118,8 +2226,8 @@ let nSaveT;
 function nSet(p){S.notify=Object.assign({},S.notify,p);lsSet('frahm-notify',JSON.stringify(S.notify));clearTimeout(nSaveT);if(S.push==='on')nSaveT=setTimeout(pushSave,500)}
 function swc(id,on,dis){return '<button type="button" class="sw" role="switch" id="'+id+'" aria-checked="'+(!!on)+'"'+(dis?' disabled':'')+'></button>'}
 function opt(em,b,sm,ctrl){return '<div class="opt">'+(em||'')+'<div class="lab"><b>'+b+'</b>'+(sm?'<small>'+sm+'</small>':'')+'</div>'+ctrl+'</div>'}
-function openSettings(){S.setOpen=true;document.body.style.overflow='hidden';renderSettings()}
-function closeSettings(){S.setOpen=false;document.body.style.overflow='';$('#setHost').innerHTML='';render()}
+function openSettings(){S.setOpen=true;lockBack();renderSettings();$('#setDone').focus({preventScroll:true})}
+function closeSettings(){S.setOpen=false;$('#setHost').innerHTML='';lockBack();render();$('#btnSet').focus({preventScroll:true})}
 function renderSettings(){
   if(!S.setOpen)return;
   const host=$('#setHost'),old=$('.set'),st=old?old.scrollTop:0,u=S.look,n=S.notify;
@@ -2141,7 +2249,7 @@ function renderSettings(){
      (S.solarZ?'<div class="opt"><div class="lab"><b>Trennen</b><small>Zugangsdaten aus der App löschen</small></div><button class="btn ghost sm" id="solOff">Trennen</button></div>':'')+
      '</div><p class="foot">Eigener Bereich „Solar“ unten im Menü. Neue Werte etwa alle 5 Minuten.</p>';
   h+='<p class="sgroup">App</p><div class="rows"><div class="opt"><div class="lab"><b>Auf neue Version prüfen</b><small>Lädt die App neu</small></div><button class="btn ghost sm" id="setReload">Neu laden</button></div></div>';
-  h+='<p class="ver"><b>Frahm</b>Version 23 · Kalender, Einkauf & Solar</p></div></div>';
+  h+='<p class="ver"><b>Frahm</b>Version 24 · Kalender, Einkauf & Solar</p></div></div>';
   host.innerHTML=h;
   const set=$('.set');set.scrollTop=st;
   $('#setDone').onclick=closeSettings;
@@ -2160,7 +2268,7 @@ function renderSettings(){
   const po=$('#pushOff');if(po)po.onclick=pushDisable;
   const ps=$('#pushSetup');if(ps)ps.onclick=pushSetup;
   const sb=$('#solSet');if(sb)sb.onclick=openSolarSheet;
-  const so=$('#solOff');if(so)so.onclick=solarDisconnect;
+  const so=$('#solOff');if(so)arm(so,'Wirklich?',solarDisconnect);
 }
 
 /* ============ Push ============ */
@@ -2216,10 +2324,32 @@ async function pushInit(){
   try{const r=await pushReg(),sub=await r.pushManager.getSubscription();if(sub&&S.push!=='on'){S.push='on';renderSettings();pushSave()}}catch(e){}
 }
 
+/* ============ Speichern ============
+   Firestore merkt sich jede Änderung sofort auf dem Handy, meldet sie aber erst als fertig, wenn der Server sie hat.
+   Ohne Netz kommt diese Meldung also nie. commit() wartet deshalb nur kurz und macht dann weiter;
+   ein später Fehler wird trotzdem angezeigt. */
+function commit(p){
+  let late=false;
+  const safe=p.catch(e=>{if(!late)throw e;handleWriteError(e)});
+  return Promise.race([safe,new Promise(r=>setTimeout(()=>{late=true;r()},navigator.onLine===false?0:1200))]);
+}
+/* Nur die wirklich geänderten Felder: alles andere im Eintrag bleibt unangetastet, auch was jemand gleichzeitig ändert */
+function changes(old,neu){
+  const o={},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  Object.keys(neu).forEach(f=>{const v=neu[f],was=old[f];
+    if(same(was,v)||(was==null&&(v===undefined||v===''||(Array.isArray(v)&&!v.length&&f!=='remind'))))return;
+    o[f]=v===undefined?firebase.firestore.FieldValue.delete():v});
+  return o;
+}
+async function saveChanges(col,id,old,neu){const c=changes(old,neu);if(Object.keys(c).length)await commit(S.db.collection(col).doc(id).update(c))}
+/* Mehrere Einträge zusammen: entweder alle oder keiner */
+function saveAll(fn){const b=firebase.firestore().batch();fn(b);return commit(b.commit())}
+
 /* ============ Hilfen ============ */
 function handleWriteError(e){
   if(e&&e.code==='permission-denied'){askCode('Der Familien-Code stimmt nicht. Bitte neu eingeben.');return}
   if(e&&e.code==='resource-exhausted'){toast('Speicher ist gerade voll, später nochmal');return}
+  if(e&&e.code==='not-found'){toast('Den Eintrag gibt es nicht mehr');return}
   toast('Speichern hat nicht geklappt. Nochmal versuchen.');
 }
 let toastT;
@@ -2230,7 +2360,7 @@ function toast(msg,actLabel,actFn){let t=$('#toast');if(!t){t=document.createEle
 /* Löschen mit „Rückgängig“: das Dokument wird mit gleicher ID und gleichem Inhalt wiederhergestellt */
 function undoable(col,id,data,msg){
   const copy=JSON.parse(JSON.stringify(data));delete copy.id;
-  toast(msg,'Rückgängig',async()=>{try{await S.db.collection(col).doc(id).set(copy);toast('Wiederhergestellt')}catch(e){handleWriteError(e)}});
+  toast(msg,'Rückgängig',async()=>{try{await commit(S.db.collection(col).doc(id).set(copy));toast('Wiederhergestellt')}catch(e){handleWriteError(e)}});
 }
 function haptic(ms){if(navigator.vibrate)try{navigator.vibrate(ms||8)}catch(e){}}
 
@@ -2240,7 +2370,7 @@ window.addEventListener('online',()=>{netState();toast('Wieder online')});window
 const topEl=$('.top');let topS=false;window.addEventListener('scroll',()=>{const on=window.scrollY>24;if(on!==topS){topS=on;topEl.classList.toggle('scrolled',on)}},{passive:true});
 setTab('kal');render();
 let lastDay=key(today());
-setInterval(()=>{if(key(today())!==lastDay){lastDay=key(today());S.calSel=lastDay;S.calMonth=new Date(today().getFullYear(),today().getMonth(),1);render()}},60000);
+setInterval(()=>{if(key(today())!==lastDay){lastDay=key(today());S.events=expandEvents(S.evRaw);forgetDays();S.calSel=lastDay;S.calMonth=new Date(today().getFullYear(),today().getMonth(),1);render()}},60000);
 
 /* ============ Firebase ============ */
 const FIREBASE_CONFIG={
@@ -2257,38 +2387,51 @@ function askCode(msg){
   document.body.appendChild(w);
   $('#codeForm').onsubmit=e=>{e.preventDefault();const c=$('#codeIn').value.trim();if(!c)return;lsSet('frahm-code',c);w.remove();connect()};
 }
+/* Meldet Firestore einen Fehler (z. B. Tageslimit erreicht), endet die Live-Verbindung. Dann in wachsenden Abständen neu verbinden. */
+let retryT=0,retryMin=1;
+function connectionLost(e){
+  if(e&&e.code==='permission-denied'){unsubs.forEach(u=>u());unsubs=[];S.db=null;askCode('Der Familien-Code stimmt nicht. Bitte neu eingeben.');return}
+  console.warn('Familienspeicher:',e&&e.code);
+  if(retryT)return;
+  S.netNote=e&&e.code==='resource-exhausted'?'Der Familienspeicher ist für heute ausgelastet. Du siehst den letzten Stand, die App versucht es von selbst wieder.':'Der Familienspeicher antwortet gerade nicht. Du siehst den letzten Stand, die App versucht es von selbst wieder.';
+  retryT=setTimeout(()=>{retryT=0;connect()},retryMin*6e4);retryMin=Math.min(16,retryMin*2);render();
+}
+function connectionOk(){retryMin=1;if(S.netNote&&!retryT){S.netNote='';render()}}
 function connect(){
   unsubs.forEach(u=>u());unsubs=[];
-  if(!window.firebase){S.loading=false;S.canWrite=false;S.readOnlyReason='Keine Verbindung. Bitte Internet prüfen und die App neu öffnen.';render();return}
+  if(!window.firebase||!firebase.firestore){S.loading=false;S.canWrite=false;S.readOnlyReason='Keine Verbindung. Bitte Internet prüfen und die App neu öffnen.';render();return}
   const code=lsGet('frahm-code');
-  if(!code){askCode();return}
+  if(!code){S.loading=false;render();askCode();return}
   if(!firebase.apps.length){firebase.initializeApp(FIREBASE_CONFIG);try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
   const base=firebase.firestore().collection('families').doc(code);
   S.db={collection:n=>base.collection(n)};
   S.loading=false;S.canWrite=true;S.readOnlyReason='';render();
-  const fail=e=>{if(e&&e.code==='permission-denied'){unsubs.forEach(u=>u());unsubs=[];S.db=null;askCode('Der Familien-Code stimmt nicht. Bitte neu eingeben.')}};
-  unsubs.push(base.collection('config').doc('muell').onSnapshot(snap=>{S.muell=snap.exists?snap.data():null;renderCal()},fail));
-  unsubs.push(base.collection('config').doc('solar').onSnapshot(snap=>{S.solar=snap.exists?snap.data():null;if(S.calTab==='termine')renderCal();renderSettings();renderSolar();if(S.tab==='solar')renderHead()},fail));
-  unsubs.push(base.collection('config').doc('solarTag').onSnapshot(snap=>{S.solarTag=snap.exists?snap.data():null;renderSolar();const sc=$('#solarCard .spark');if(sc)sc.outerHTML=svSpark()},fail));
-  unsubs.push(base.collection('config').doc('solarPreise').onSnapshot(snap=>{S.solarPreise=snap.exists?snap.data():null;renderSolar()},fail));
-  unsubs.push(base.collection('config').doc('solarTage').onSnapshot(snap=>{S.solarTage=snap.exists?snap.data():null;renderSolar()},fail));
-  unsubs.push(base.collection('config').doc('solarZugang').onSnapshot(snap=>{const d=snap.exists?snap.data():null;S.solarZ=d?{at:d.at||0}:null;if(S.calTab==='termine')renderCal();renderSettings();renderSolar()},fail));
-  unsubs.push(base.collection('config').doc('push').onSnapshot(snap=>{
-    const old=S.pushCfg&&S.pushCfg.vapidPublic;S.pushCfg=snap.exists?snap.data():{};
+  const heard=snap=>{if(!snap.metadata||!snap.metadata.fromCache)connectionOk()};
+  const onDoc=(name,fn)=>unsubs.push(base.collection('config').doc(name).onSnapshot(snap=>{heard(snap);fn(snap.exists?snap.data():null,snap)},connectionLost));
+  const onList=(name,ok,fn)=>unsubs.push(base.collection(name).onSnapshot(snap=>{heard(snap);fn(snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(ok))},connectionLost));
+  const dated=x=>/^\d{4}-\d\d-\d\d$/.test(x.date||'');
+  onDoc('muell',(d,snap)=>{S.muell=d;
+    // Erst wenn der Stand sicher ist, darf bearbeitet werden: ein leerer Zwischenspeicher heißt nicht „keine Termine“
+    if(d||!snap.metadata||!snap.metadata.fromCache)S.muellLoaded=true;
+    forgetDays();soon(renderCal)});
+  onDoc('solar',d=>{S.solar=d;soon(renderSolarParts)});
+  onDoc('solarTag',d=>{S.solarTag=d;soon(renderSolarParts)});
+  onDoc('solarPreise',d=>{S.solarPreise=d;soon(renderSolarParts)});
+  onDoc('solarTage',d=>{S.solarTage=d;soon(renderSolarParts)});
+  onDoc('solarZugang',d=>{S.solarZ=d?{at:d.at||0}:null;soon(renderSolarParts)});
+  onDoc('push',d=>{
+    const old=S.pushCfg&&S.pushCfg.vapidPublic;S.pushCfg=d||{};
     if(old&&old!==S.pushCfg.vapidPublic&&S.push==='on'){S.push='off';pushReg().then(r=>r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{})}
     renderSettings();pushInit();
-  },fail));
-  unsubs.push(base.collection('events').onSnapshot(snap=>{
-    S.evRaw=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>e.title&&/^\d{4}-\d\d-\d\d$/.test(e.date||''));S.events=expandEvents(S.evRaw);S.evLoaded=true;renderCal();
-  },fail));
-  unsubs.push(base.collection('birthdays').onSnapshot(snap=>{
-    S.bdays=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(b=>b.name&&/^\d{4}-\d\d-\d\d$/.test(b.date||''));S.bdaysLoaded=true;renderCal();
-  },fail));
-  unsubs.push(base.collection('shopping').onSnapshot(snap=>{
-    S.shop=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.text);shopChanged();
-  },fail));
+  });
+  onList('events',e=>e.title&&dated(e),l=>{S.evRaw=l;S.events=expandEvents(l);S.evLoaded=true;forgetDays();soon(renderCal)});
+  onList('birthdays',b=>b.name&&dated(b),l=>{S.bdays=l;S.bdaysLoaded=true;forgetDays();soon(renderCal)});
+  onList('shopping',x=>x.text,l=>{S.shop=l;shopChanged()});
 }
-connect();
+/* Neue Solarwerte betreffen nur die Karte im Überblick, den Solarbereich und die Einstellungen */
+function renderSolarParts(){if(S.calTab==='termine')renderTop();renderSolar();renderSettings();if(S.tab==='solar')renderHead()}
+// Firebase lädt mit defer und ist da, sobald die Seite fertig gelesen ist
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',connect);else connect();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
