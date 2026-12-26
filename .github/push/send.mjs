@@ -2,7 +2,7 @@
 // Läuft als GitHub Action (.github/workflows/push.yml) mit TZ=Europe/Berlin.
 // Secret PUSH_GEHEIM = "<Familien-Code>|<VAPID Private Key>", erzeugt in der App unter Familie > Push-Nachrichten.
 // Der passende öffentliche Schlüssel liegt in config/push. DRY=1 zeigt nur an, was gesendet würde.
-// Erinnert an Termine, Geburtstage und die Müllabfuhr (die App kann seit Version 10 nur noch Kalender und Einkauf).
+// Erinnert an Termine (auch wiederkehrende), Geburtstage und die Müllabfuhr und schickt sonntags um 18 Uhr den Wochenüberblick.
 import webpush from 'web-push';
 
 const API_KEY = 'AIzaSyA40ZFUpG5i5G8337ItJ4yxnHyGPW4iKgw';
@@ -100,6 +100,41 @@ function nextPickup(muell, bin, from) {
   const n = Math.ceil(diffDays(d, floor) / step); return addDays(d, n * step);
 }
 
+/* ---------- Wiederkehrende Termine: gleiche Regeln wie expandEvents() in index.html ----------
+   repeat: 'w' jede Woche, '2w' alle 2 Wochen, 'm' jeden Monat, 'y' jedes Jahr; repeatUntil = letzter Tag; skip = gelöschte Tage. */
+const isDate = k => /^\d{4}-\d\d-\d\d$/.test(k || '');
+const evEnd = e => isDate(e.endDate) && e.endDate > e.date ? e.endDate : e.date;
+function repNth(b, r, i) {
+  if (r === 'w') return addDays(b, 7 * i);
+  if (r === '2w') return addDays(b, 14 * i);
+  const mo = b.getMonth() + (r === 'm' ? i : 12 * i), y = b.getFullYear(), last = new Date(y, mo + 1, 0).getDate();
+  return new Date(y, mo, Math.min(b.getDate(), last));
+}
+// Alle Termine, die zwischen lo und hi (Datum als Text) beginnen
+function expand(events, lo, hi) {
+  const out = [];
+  for (const e of events) {
+    if (!e.title || !isDate(e.date)) continue;
+    const r = ['w', '2w', 'm', 'y'].includes(e.repeat) ? e.repeat : '';
+    if (!r) { if (e.date >= lo && e.date <= hi) out.push(e); continue; }
+    const b = parse(e.date), span = diffDays(b, parse(evEnd(e)));
+    const until = isDate(e.repeatUntil) && e.repeatUntil >= e.date ? e.repeatUntil : hi;
+    const skip = new Set(Array.isArray(e.skip) ? e.skip : []), L = parse(lo);
+    let i = 0;
+    if (r === 'w' || r === '2w') { const st = r === 'w' ? 7 : 14, d0 = diffDays(b, L); if (d0 > 0) i = Math.floor(d0 / st); }
+    else { const m0 = (L.getFullYear() - b.getFullYear()) * 12 + L.getMonth() - b.getMonth(); if (m0 > 1) i = Math.floor((m0 - 1) / (r === 'm' ? 1 : 12)); }
+    for (let n = 0; n < 400; n++, i++) {
+      const d = repNth(b, r, i), k = key(d);
+      if (k > until || k > hi) break;
+      if (k < lo || skip.has(k)) continue;
+      const o = Object.assign({}, e, { id: `${e.id}~${k}`, date: k });
+      if (span) o.endDate = key(addDays(d, span)); else delete o.endDate;
+      out.push(o);
+    }
+  }
+  return out;
+}
+
 /* ---------- Daten, sparsam geladen ----------
    Firestore erlaubt im kostenlosen Tarif 50.000 Lesezugriffe pro Tag, die App der Familie braucht davon auch etwas.
    Termine, Müll und Geräte höchstens alle 10 Minuten, Geburtstage (ändern sich selten) nur einmal pro Lauf. */
@@ -143,8 +178,7 @@ async function due() {
 
   // Termine: Erinnerungen laut e.remind (Minuten vorher), Standard 24 Std, 2 Std und 30 Min. Ohne Uhrzeit zählt 9 Uhr.
   // Jede Erinnerung darf bis zur nächsten (oder höchstens 90 Minuten) verspätet kommen, nie nach Terminbeginn.
-  for (const e of events) {
-    if (!e.title || !/^\d{4}-\d\d-\d\d$/.test(e.date || '')) continue;
+  for (const e of expand(events, T, key(addDays(today, 9)))) {
     const timed = /^\d\d:\d\d$/.test(e.time || '');
     const start = at(parse(e.date), timed ? e.time : '09:00');
     if (start <= now || start - now > 8 * 864e5) continue;
@@ -160,7 +194,38 @@ async function due() {
       out.push({ kind: 'termine', persons: Array.isArray(e.persons) ? e.persons : [], id: `ev_${e.id}_${e.date}_${e.time || 'x'}_${off}`, title: `📅 ${e.title}`, body: when + (rest ? ' · ' + rest : '') });
     });
   }
+  // Wochenüberblick: sonntags ab 18 Uhr, Montag bis Sonntag der neuen Woche
+  if (now.getDay() === 0 && inWin(at(today, '18:00'), at(today, '22:00'))) out.push(weekly(events, bdays, muellDoc));
   return out;
+}
+
+/* ---------- Wochenüberblick ---------- */
+const WDS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const MOS = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
+const BIN_SHORT = { rest: 'Restmüll', bio: 'Biotonne', gelb: 'Gelbe Tonne', papier: 'Papier' };
+function bdayOn(b, d) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(b.date || ''); if (!b.name || !m) return false;
+  const y = +m[1], mo = +m[2] - 1; let day = +m[3];
+  if (y && d.getFullYear() < y) return false;
+  if (mo === 1 && day === 29 && new Date(d.getFullYear(), 1, 29).getMonth() !== 1) day = 28;
+  return d.getMonth() === mo && d.getDate() === day;
+}
+function weekly(events, bdays, muellDoc) {
+  const mon = tomorrow, sun = addDays(mon, 6), lines = [];
+  const evs = expand(events, key(mon), key(sun));
+  let nEv = 0, nBd = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i), k = key(d), parts = [];
+    evs.filter(e => e.date === k).sort((a, b) => (a.time || '').localeCompare(b.time || '')).forEach(e => { nEv++; parts.push((/^\d\d:\d\d$/.test(e.time || '') ? e.time + ' ' : '') + e.title); });
+    bdays.filter(b => bdayOn(b, d)).forEach(b => { nBd++; parts.push((/hochzeitstag/i.test(b.name) ? '💍 ' : '🎂 ') + b.name); });
+    const bins = BINS.filter(b => { const p = nextPickup(muellDoc || {}, b, d); return p && key(p) === k; });
+    if (bins.length) parts.push('🗑️ ' + bins.map(b => BIN_SHORT[b.id]).join(', '));
+    if (parts.length) lines.push(`${WDS[d.getDay()]}: ${parts.join(' · ')}`);
+  }
+  const head = [nEv ? `${nEv} ${nEv === 1 ? 'Termin' : 'Termine'}` : 'Keine Termine', nBd ? `${nBd} ${nBd === 1 ? 'Geburtstag' : 'Geburtstage'}` : ''].filter(Boolean).join(' · ');
+  let body = head + (lines.length ? '\n' + lines.join('\n') : '\nEine ruhige Woche 😌');
+  if (body.length > 700) body = body.slice(0, 690).replace(/\s+\S*$/, '') + ' …';
+  return { kind: 'woche', id: `woche_${T}`, title: `🗓️ Eure Woche · ${mon.getDate()}. ${MOS[mon.getMonth()]} – ${sun.getDate()}. ${MOS[sun.getMonth()]}`, body };
 }
 
 /* ---------- Wünsche pro Handy (in der App unter Einstellungen > Benachrichtigungen) ----------
